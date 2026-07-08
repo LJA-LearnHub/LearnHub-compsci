@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS Foundations — AP &amp; MIT-Aligned Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --paper:#EAEBE4;
+  --paper-panel:#F5F5F0;
+  --ink:#1B1E1C;
+  --ink-soft:#565C55;
+  --panel-dark:#16211D;
+  --panel-dark-line:#28352F;
+  --dark-text:#C7D1C9;
+  --dark-text-soft:#7E9186;
+  --amber:#C98A2C;
+  --amber-soft:#EDDCB8;
+  --moss:#4E9A6A;
+  --moss-bg:#E1EBE1;
+  --rust:#B5533C;
+  --rust-bg:#F3E3DD;
+  --line:#D3D4C8;
+  --radius:3px;
+  --tok-k:#D9A44E;
+  --tok-s:#8FBF9F;
+  --tok-c:#6B7A70;
+  --tok-n:#C97B63;
+}
+
+html,body{ height:100%; }
+body{
+  font-family:'Source Serif 4', Georgia, serif;
+  background:var(--paper); color:var(--ink);
+  line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,.nav-part,.logo,.btn-primary,.btn-secondary,.nav-item,.nav-home,
+.code-label,.path-bar,.quiz-header,.part-card h3,.objectives-title,.track-card h4,
+.topbar-title,.quiz-question,.callout-title,.folder-row{ font-family:'JetBrains Mono', monospace; }
+
+.app{ display:flex; height:100vh; overflow:hidden; position:relative; }
+
+/* ---------- Sidebar: file explorer ---------- */
+.sidebar{ width:302px; flex-shrink:0; background:var(--panel-dark); color:var(--dark-text);
+  display:flex; flex-direction:column; height:100vh; overflow-y:auto; transition:transform .25s ease; z-index:40; }
+.sidebar-header{ padding:22px 18px 16px; border-bottom:1px solid var(--panel-dark-line); }
+.logo{ font-size:1.02rem; font-weight:700; color:#fff; letter-spacing:-.01em; }
+.cursor-blink{ display:inline-block; width:8px; height:1.05em; background:var(--amber); margin-left:3px; animation:blink 1.1s steps(1) infinite; vertical-align:text-bottom; }
+@keyframes blink{ 50%{ opacity:0; } }
+.logo-sub{ font-size:.68rem; color:var(--dark-text-soft); margin-top:7px; line-height:1.5; font-family:'Source Serif 4',serif;}
+.progress-wrap{ margin-top:14px; font-size:.68rem; color:var(--dark-text-soft); display:flex; justify-content:space-between; }
+.progress-track{ background:var(--panel-dark-line); height:4px; margin-top:6px; }
+.progress-fill{ background:var(--amber); height:100%; width:0%; transition:width .3s ease; }
+.nav-home{ padding:10px 18px; margin:10px 8px 0; cursor:pointer; font-size:.78rem; color:var(--dark-text); border-radius:var(--radius); }
+.nav-home:hover, .nav-home.active{ background:var(--panel-dark-line); color:#fff; }
+.nav-part{ font-size:.72rem; padding:16px 18px 4px; color:var(--dark-text-soft); }
+.nav-part .folder-icon{ color:var(--amber); margin-right:3px; }
+.nav-item{ padding:6px 18px 6px 32px; margin:0 8px; cursor:pointer; font-size:.75rem; display:flex; align-items:center; gap:7px; border-radius:var(--radius); color:var(--dark-text); }
+.nav-item:hover{ background:var(--panel-dark-line); color:#fff; }
+.nav-item.active{ background:var(--panel-dark-line); color:var(--amber); }
+.nav-dot{ font-size:.6rem; color:var(--dark-text-soft); flex-shrink:0; }
+.nav-item.complete .nav-dot{ color:var(--moss); }
+.sidebar-footer{ margin-top:auto; padding:14px 18px; border-top:1px solid var(--panel-dark-line); }
+.reset-link{ font-size:.68rem; color:var(--dark-text-soft); background:none; border:none; cursor:pointer; font-family:'JetBrains Mono',monospace; }
+.reset-link:hover{ color:var(--dark-text); text-decoration:underline; }
+
+/* ---------- Topbar (mobile) ---------- */
+.topbar{ display:none; align-items:center; gap:12px; padding:14px 16px; background:var(--paper-panel); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; }
+.hamburger{ width:30px; height:30px; border:none; background:none; cursor:pointer; display:flex; flex-direction:column; justify-content:center; gap:5px; padding:0; }
+.hamburger span{ display:block; height:2px; background:var(--ink); }
+.topbar-title{ font-size:.8rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-soft); }
+.sidebar-overlay{ display:none; position:fixed; inset:0; background:rgba(10,12,10,.5); z-index:30; }
+
+/* ---------- Main ---------- */
+.main{ flex:1; overflow-y:auto; height:100vh; }
+.content{ max-width:740px; margin:0 auto; padding:40px 32px 90px; }
+.path-bar{ font-size:.7rem; color:var(--ink-soft); margin-bottom:18px; }
+.path-bar .sep{ color:var(--line); margin:0 4px; }
+.path-bar .current{ color:var(--amber); }
+
+.content h1{ font-family:'JetBrains Mono',monospace; font-size:1.45rem; margin-bottom:20px; font-weight:700; letter-spacing:-.01em; }
+.content h2{ font-size:1.02rem; margin:34px 0 14px; font-weight:600; }
+.content h2::before{ content:"## "; color:var(--amber); font-weight:400; }
+.content h3{ font-size:.9rem; margin:24px 0 10px; font-weight:600; }
+.content h3::before{ content:"### "; color:var(--ink-soft); font-weight:400; }
+.content p{ margin-bottom:15px; font-size:1.02rem; }
+.content ul,.content ol{ margin:0 0 16px 24px; }
+.content li{ margin-bottom:7px; font-size:1rem; }
+.content strong{ font-weight:700; }
+.content code{ font-family:'JetBrains Mono',monospace; background:var(--paper-panel); padding:1px 5px; border:1px solid var(--line); border-radius:2px; font-size:.85em; }
+
+.objectives{ background:var(--paper-panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 20px; margin-bottom:26px; }
+.objectives-title{ font-size:.68rem; color:var(--ink-soft); margin-bottom:9px; }
+.objectives ul{ margin:0 0 0 16px; font-family:'Source Serif 4',serif; }
+.objectives li{ font-size:.88rem; color:var(--ink); margin-bottom:5px; }
+
+.code-block{ background:var(--panel-dark); border-radius:var(--radius); margin:18px 0 20px; overflow:hidden; }
+.code-block-bar{ display:flex; align-items:center; justify-content:space-between; padding:7px 14px; border-bottom:1px solid var(--panel-dark-line); }
+.code-dots{ display:flex; gap:5px; }
+.code-dots span{ width:7px; height:7px; border-radius:50%; background:var(--panel-dark-line); display:block; }
+.code-label{ font-size:.64rem; color:var(--dark-text-soft); }
+.code-block pre{ padding:14px 16px 16px; overflow-x:auto; }
+.code-block code{ font-family:'JetBrains Mono',monospace; font-size:.8rem; color:var(--dark-text); line-height:1.65; background:none; border:none; padding:0; }
+.tok-k{ color:var(--tok-k); font-weight:600; }
+.tok-s{ color:var(--tok-s); }
+.tok-c{ color:var(--tok-c); font-style:italic; }
+.tok-n{ color:var(--tok-n); }
+
+.callout{ border-radius:var(--radius); padding:16px 18px; margin:20px 0; border:1px solid; }
+.callout-java{ background:var(--amber-soft); border-color:#DAB876; }
+.callout-tip{ background:var(--moss-bg); border-color:#A9CBB2; }
+.callout-title{ font-weight:700; font-size:.7rem; margin-bottom:8px; color:var(--ink); text-transform:uppercase; letter-spacing:.03em; }
+.callout p{ font-size:.94rem; margin-bottom:0; font-family:'Source Serif 4',serif; }
+.callout .code-block{ margin-top:12px; margin-bottom:0; }
+
+table.ct{ border-collapse:collapse; width:100%; margin:16px 0 22px; font-size:.86rem; }
+table.ct th,table.ct td{ border:1px solid var(--line); padding:8px 12px; text-align:left; }
+table.ct th{ background:var(--paper-panel); font-family:'JetBrains Mono',monospace; font-size:.68rem; text-transform:uppercase; letter-spacing:.03em; font-weight:600; }
+
+.quiz-header{ font-size:1rem; font-weight:600; border-top:1px solid var(--line); padding-top:26px; margin-top:44px; margin-bottom:18px; }
+.quiz-header::before{ content:"## "; color:var(--amber); font-weight:400; }
+.quiz-item{ background:var(--paper-panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px; }
+.quiz-question{ font-weight:600; margin-bottom:12px; font-size:.83rem; }
+.quiz-options{ display:flex; flex-direction:column; gap:8px; }
+.quiz-option{ text-align:left; padding:10px 14px; border:1px solid var(--line); background:#fff; border-radius:var(--radius); cursor:pointer; font-family:'Source Serif 4',serif; font-size:.92rem; color:var(--ink); }
+.quiz-option:hover:not(.disabled){ border-color:var(--amber); }
+.quiz-option.disabled{ cursor:default; }
+.quiz-option.correct{ background:var(--moss-bg); border-color:var(--moss); font-weight:600; }
+.quiz-option.incorrect{ background:var(--rust-bg); border-color:var(--rust); }
+.quiz-explain{ margin-top:12px; font-size:.87rem; color:var(--ink-soft); background:#fff; padding:11px 14px; border-radius:var(--radius); border:1px solid var(--line); font-family:'Source Serif 4',serif;}
+.quiz-prompt{ margin-bottom:12px; font-size:.95rem; }
+.quiz-challenge{ background:var(--amber-soft); border-color:#DAB876; }
+.quiz-challenge .btn-secondary{ background:#fff; }
+
+.btn-primary,.btn-secondary{ font-family:'JetBrains Mono',monospace; font-size:.74rem; font-weight:600; padding:10px 16px; border-radius:var(--radius); cursor:pointer; border:1px solid transparent; }
+.btn-primary{ background:var(--ink); color:#fff; }
+.btn-primary:hover{ background:#000; }
+.btn-primary.is-complete{ background:var(--moss); }
+.btn-secondary{ background:#fff; border-color:var(--line); color:var(--ink); }
+.btn-secondary:hover{ border-color:var(--ink); }
+.btn-secondary:disabled{ opacity:.35; cursor:default; }
+.lesson-footer{ display:flex; justify-content:space-between; align-items:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); gap:10px; flex-wrap:wrap; }
+
+/* ---------- Home ---------- */
+.home-hero h1{ font-size:2rem; margin-bottom:6px; }
+.home-hero p{ font-size:1.05rem; color:var(--ink-soft); margin-bottom:8px; max-width:62ch; }
+.track-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:26px 0 10px; }
+.track-card{ background:var(--paper-panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; border-top:2px solid var(--amber); }
+.track-card h4{ margin:0 0 8px; font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; color:var(--ink); }
+.track-card p{ font-size:.88rem; color:var(--ink-soft); margin-bottom:0; font-family:'Source Serif 4',serif; }
+.part-list{ margin-top:30px; }
+.part-card{ background:var(--paper-panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-bottom:10px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.part-card:hover{ border-color:var(--amber); }
+.part-card h3{ margin:0 0 4px; font-size:.9rem; font-weight:600; }
+.part-card p{ margin:0; font-size:.86rem; color:var(--ink-soft); font-family:'Source Serif 4',serif; }
+.part-card .count{ font-size:.68rem; color:var(--amber); white-space:nowrap; font-family:'JetBrains Mono',monospace; }
+
+@media (max-width:860px){ .track-grid{ grid-template-columns:1fr; } }
+@media (max-width:768px){
+  .topbar{ display:flex; }
+  .sidebar{ position:fixed; top:0; left:0; transform:translateX(-100%); box-shadow:2px 0 24px rgba(0,0,0,.35); }
+  .app.sidebar-open .sidebar{ transform:translateX(0); }
+  .app.sidebar-open .sidebar-overlay{ display:block; }
+  .content{ padding:26px 18px 60px; }
+  .content h1{ font-size:1.2rem; }
+  .lesson-footer{ flex-direction:column; align-items:stretch; }
+  .lesson-footer button{ width:100%; }
+  .home-hero h1{ font-size:1.4rem; }
+}
+:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce){ .cursor-blink{ animation:none; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">cs_foundations<span class="cursor-blink"></span></div>
+      <div class="logo-sub">Aligned with AP CS A · AP CS Principles · MIT 6.0001</div>
+      <div class="progress-wrap"><span id="progress-label">00 / 18 complete</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <nav id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <button class="reset-link" id="reset-progress-btn"># reset progress</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="hamburger" id="hamburger-btn" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <div class="topbar-title" id="topbar-title">cs_foundations</div>
+    </div>
+    <div class="content" id="content-area"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   LESSON DATA
+   ========================================================= */
+const lessonsData = [
+{
+  id:'l1', folder:'part_1_foundations', part:'Part I · Foundations of Computing', file:'01_what_is_cs.md',
+  title:'What Is Computer Science?',
+  objectives:[
+    'Define computer science as the study of computation, algorithms, and information',
+    'Name and apply the four pillars of computational thinking',
+    'State the precise requirements of a valid algorithm',
+    'Distinguish an algorithm from the program that implements it'
+  ],
+  blocks:[
+    {type:'p', text:`Computer science is often mistaken for "learning to code." Coding is one output of the field, but the discipline itself is the study of <strong>computation</strong>: what can be computed, how to describe a process precisely enough that it can be carried out mechanically, and how to do it efficiently. That last part matters as much as the first two, and you'll see why once you reach algorithm analysis later in this course.`},
+    {type:'h2', text:'Computational Thinking'},
+    {type:'p', text:`Long before you write a single line of code, computer scientists rely on a mental toolkit called <strong>computational thinking</strong>. The College Board's AP CS Principles course builds its entire framework around four practices:`},
+    {type:'list', items:[
+      `<strong>Decomposition</strong> — breaking a large, intimidating problem into smaller pieces that are each easy to solve on their own.`,
+      `<strong>Pattern Recognition</strong> — noticing that a new problem resembles one you've already solved, so you can reuse or adapt an existing solution.`,
+      `<strong>Abstraction</strong> — hiding irrelevant detail so you can reason about the essential structure of a problem. You drive a car without understanding the fuel injection system; you call a function without re-deriving how it works internally.`,
+      `<strong>Algorithm Design</strong> — turning your understanding of the problem into a precise, ordered sequence of steps.`
+    ]},
+    {type:'h2', text:'What Counts as an Algorithm'},
+    {type:'p', text:`An <strong>algorithm</strong> is a finite sequence of well-defined, unambiguous steps that solves a problem or completes a task. Every word in that definition is load-bearing:`},
+    {type:'list', items:[
+      `<strong>Finite</strong> — it must eventually stop. A process that could run forever isn't an algorithm, no matter how useful each step is.`,
+      `<strong>Well-defined</strong> — each step must be a legal operation the executor (human or machine) actually knows how to do.`,
+      `<strong>Unambiguous</strong> — two different people (or two different computers) following the same algorithm on the same input must get the same result.`
+    ]},
+    {type:'callout', variant:'tip', title:'Where algorithms break down', text:`A recipe that says "cook until done" isn't a real algorithm — "done" means something different to everyone who reads it. Compare that to "bake at 350°F for 22 minutes," which is unambiguous. Computers are even less forgiving than people: they will follow imprecise instructions exactly, which usually means failing in a very literal way.`},
+    {type:'h2', text:'From Algorithm to Program'},
+    {type:'p', text:`A <strong>program</strong> is an algorithm written in a language a computer can actually carry out. Python code is <strong>interpreted</strong> — a program called an interpreter reads and executes your code line by line. Java code is <strong>compiled</strong> into an intermediate form called bytecode, which then runs on the Java Virtual Machine (JVM). Different pipeline, same underlying idea: human-readable instructions get translated into something a machine can execute.`},
+    {type:'p', text:`Here's a simple algorithm — find the largest number in a list — expressed as a working Python program:`},
+    {type:'code', lang:'python', code:`# Algorithm: find the largest number in a list
+numbers = [4, 9, 2, 7, 5]
+largest = numbers[0]
+
+for n in numbers:
+    if n > largest:
+        largest = n
+
+print("Largest:", largest)`}
+  ],
+  quiz:[
+    {type:'mc', q:'Which computational thinking practice means breaking a large problem into smaller, more manageable pieces?', options:['Decomposition','Abstraction','Pattern Recognition','Algorithm Design'], correct:0, explain:`Decomposition is specifically the practice of splitting a complex problem into smaller sub-problems you can solve independently.`},
+    {type:'mc', q:'Using a car by turning the wheel and pressing pedals, without needing to understand the engine, is an everyday example of which practice?', options:['Decomposition','Abstraction','Debugging','Iteration'], correct:1, explain:`Abstraction means hiding unnecessary detail so you can focus on what actually matters for the task at hand.`},
+    {type:'mc', q:'Why does an algorithm have to be "finite"?', options:['It must use whole numbers only','It can only contain a handful of steps','It must eventually terminate rather than run forever','It must run in the same amount of time regardless of input'], correct:2, explain:`An algorithm has to reach an end and produce a result. A process that never stops isn't a valid algorithm, no matter what it's doing along the way.`},
+    {type:'mc', q:'A recipe says: "add a reasonable amount of salt." Why does this fail as a valid algorithm step?', options:['It is not finite','It is ambiguous — different people would interpret "reasonable" differently','It uses too many words','It is a pattern recognition problem'], correct:1, explain:`"Reasonable" isn't precise. A valid algorithm step must be unambiguous enough that anyone (or anything) following it arrives at the same result.`},
+    {type:'challenge', prompt:`Before looking at any code, write down — in plain English — a step-by-step algorithm for figuring out which of three friends is the tallest. Then compare your steps to the sample below.`, lang:'python', solution:`# Sample steps (in plain English, then in code)
+# 1. Ask friend A's height.
+# 2. Ask friend B's height.
+# 3. Compare A and B; remember the taller one as "tallest so far."
+# 4. Ask friend C's height.
+# 5. Compare C to "tallest so far"; update if C is taller.
+# 6. Announce the final "tallest so far" friend.
+
+a, b, c = 68, 71, 65   # heights in inches
+tallest = a
+if b > tallest:
+    tallest = b
+if c > tallest:
+    tallest = c
+print("Tallest height:", tallest)`}
+  ]
+},
+{
+  id:'l2', folder:'part_1_foundations', part:'Part I · Foundations of Computing', file:'02_binary_data.md',
+  title:'Binary & Data Representation',
+  objectives:[
+    'Explain why computers represent everything using two states',
+    'Convert numbers between binary and decimal in both directions',
+    'Define bit, byte, and the common storage units built from them',
+    'Describe how text characters are represented as numbers'
+  ],
+  blocks:[
+    {type:'p', text:`Every value a computer stores — a number, a letter, a photo, a song — is ultimately represented as a sequence of <strong>bits</strong>, each one either 0 or 1. This isn't a design preference; it's a consequence of hardware. Transistors are switches that are reliably easy to build in exactly two stable states: on or off, high voltage or low voltage. Two states map perfectly onto two digits, so binary (base 2) became the native language of digital electronics.`},
+    {type:'h2', text:'Reading Binary Place Values'},
+    {type:'p', text:`Decimal (base 10) numbers use place values that are powers of 10: ones, tens, hundreds. Binary uses place values that are powers of 2: ones, twos, fours, eights, and so on. To convert a binary number to decimal, add up the place values where there's a 1.`},
+    {type:'code', lang:'python', code:`# Binary 1011 -> decimal
+#   place values (left to right): 8  4  2  1
+#   binary digits:                 1  0  1  1
+#
+# 1*8 + 0*4 + 1*2 + 1*1 = 8 + 0 + 2 + 1 = 11
+
+binary_str = "1011"
+decimal_value = int(binary_str, 2)
+print(decimal_value)   # 11`},
+    {type:'p', text:`To go the other direction — decimal to binary — repeatedly divide by 2 and track the remainders, then read them from bottom to top.`},
+    {type:'code', lang:'python', code:`# Decimal 13 -> binary
+# 13 // 2 = 6 remainder 1
+#  6 // 2 = 3 remainder 0
+#  3 // 2 = 1 remainder 1
+#  1 // 2 = 0 remainder 1
+# Read remainders bottom-to-top: 1101
+
+print(bin(13))   # '0b1101'`},
+    {type:'h2', text:'Bits, Bytes, and Bigger Units'},
+    {type:'p', text:`A single <strong>bit</strong> stores one binary digit. Group 8 bits together and you get a <strong>byte</strong> — the standard unit computers use to address memory. A byte can represent 2⁸ = 256 distinct values (0 through 255). Scale up from there: about 1,000 bytes make a kilobyte (KB), about 1,000 KB make a megabyte (MB), and so on through gigabytes (GB) and terabytes (TB).`},
+    {type:'h2', text:'Representing Text'},
+    {type:'p', text:`Numbers are one thing, but how does a computer store the letter <code>A</code>? By agreeing on a mapping between characters and numbers. The classic scheme, <strong>ASCII</strong>, assigns every English letter, digit, and common symbol a number from 0–127 — for example, the capital letter <code>A</code> is 65. Modern software mostly uses <strong>Unicode</strong>, a much larger mapping that covers virtually every writing system on Earth, keeping ASCII's assignments as a subset for compatibility.`},
+    {type:'code', lang:'python', code:`print(ord("A"))   # 65  (character -> code point)
+print(chr(65))    # 'A' (code point -> character)`}
+  ],
+  quiz:[
+    {type:'mc', q:'Why do computers fundamentally use binary rather than, say, base 10?', options:['Binary numbers are shorter to write','Transistors are most reliably built with two stable states, which map onto two digits','Base 10 cannot represent negative numbers','Early programmers preferred it for readability'], correct:1, explain:`It comes down to hardware: transistors switch reliably between two states (on/off), and two states naturally correspond to the two digits of binary.`},
+    {type:'mc', code:`binary_str = "1101"
+print(int(binary_str, 2))`, lang:'python', q:'What does this code print?', options:['11','13','1101','4'], correct:1, explain:`1101 in binary is 1*8 + 1*4 + 0*2 + 1*1 = 8+4+0+1 = 13.`},
+    {type:'mc', q:'How many distinct values can a single byte (8 bits) represent?', options:['8','16','128','256'], correct:3, explain:`8 bits gives 2⁸ = 256 possible combinations, representing the values 0 through 255.`},
+    {type:'mc', q:'In ASCII, the capital letter "A" is stored as which number?', options:['1','65','97','256'], correct:1, explain:`ASCII assigns capital "A" the code point 65. (Lowercase "a" is 97, a separate value.)`},
+    {type:'challenge', prompt:`Without running any code, convert the decimal number 22 to binary by hand using the division-by-2 method. Then check your work.`, lang:'python', solution:`# 22 // 2 = 11 remainder 0
+# 11 // 2 =  5 remainder 1
+#  5 // 2 =  2 remainder 1
+#  2 // 2 =  1 remainder 0
+#  1 // 2 =  0 remainder 1
+# Read bottom-to-top: 10110
+
+print(bin(22))   # '0b10110'`}
+  ]
+},
+{
+  id:'l3', folder:'part_2_fundamentals', part:'Part II · Programming Fundamentals', file:'03_variables_types.py',
+  title:'Variables & Data Types',
+  objectives:[
+    'Create and reassign variables to store values',
+    'Identify Python\\'s core primitive data types',
+    'Explain the difference between dynamic and static typing',
+    'Convert values between types explicitly'
+  ],
+  blocks:[
+    {type:'p', text:`A <strong>variable</strong> is a name attached to a value stored in memory — think of it as a labeled box. Once you have a label, you can refer to the value by name instead of retyping it, and you can swap out what's inside the box whenever you need to.`},
+    {type:'code', lang:'python', code:`age = 16
+name = "Ada"
+print(name, "is", age, "years old")
+
+age = 17   # reassignment: the box now holds a new value
+print(name, "is now", age)`},
+    {type:'h2', text:'Core Data Types'},
+    {type:'p', text:`Python has a handful of built-in primitive types you'll use constantly:`},
+    {type:'list', items:[
+      `<strong>int</strong> — whole numbers: <code>5</code>, <code>-12</code>, <code>0</code>`,
+      `<strong>float</strong> — decimal numbers: <code>3.14</code>, <code>-0.5</code>`,
+      `<strong>str</strong> — text, written in quotes: <code>"hello"</code>`,
+      `<strong>bool</strong> — exactly two values: <code>True</code> or <code>False</code>`
+    ]},
+    {type:'code', lang:'python', code:`print(type(5))       # <class 'int'>
+print(type(3.14))    # <class 'float'>
+print(type("hi"))    # <class 'str'>
+print(type(True))    # <class 'bool'>`},
+    {type:'h2', text:'Dynamic Typing'},
+    {type:'p', text:`Python is <strong>dynamically typed</strong>: you never declare a variable's type up front, and the same name can even hold a different type later (though doing so on purpose is usually a sign you should rename the variable, for your own sanity).`},
+    {type:'callout', variant:'java', title:'AP CS A (Java): Static Typing', text:`Java is <strong>statically typed</strong> — every variable's type is declared once, up front, and can never change. This is checked before the program even runs, which catches a whole category of bugs earlier than Python does.`, lang:'java', code:`int age = 16;
+double gpa = 3.95;
+String name = "Ada";
+boolean enrolled = true;
+
+age = 17;          // fine, still an int
+// age = "seventeen";  // compile-time ERROR: type mismatch`},
+    {type:'h2', text:'Converting Between Types'},
+    {type:'p', text:`Sometimes you need to explicitly convert a value from one type to another — this is called <strong>casting</strong>.`},
+    {type:'code', lang:'python', code:`score_text = "95"
+score_number = int(score_text)   # str -> int
+print(score_number + 5)          # 100
+
+pi_text = str(3.14159)           # float -> str
+print("Pi is about " + pi_text)`}
+  ],
+  quiz:[
+    {type:'mc', q:'What is the data type of the value 3.14 in Python?', options:['int','float','str','bool'], correct:1, explain:`Any number written with a decimal point is a float, even if it could be written as a whole number.`},
+    {type:'mc', code:`x = 5
+x = "five"
+print(type(x))`, lang:'python', q:'What does this print, and why is it legal in Python?', options:[`<class 'int'> — Python remembers the original type`, `<class 'str'> — Python is dynamically typed, so x can be reassigned to a different type`,`An error — you cannot reassign a variable to a new type`,`<class 'float'> — Python converts strings automatically`], correct:1, explain:`Because Python is dynamically typed, a variable name isn't locked to one type. After reassignment, x simply refers to a string, so type(x) reports str.`},
+    {type:'mc', q:'Which line is a valid Java variable declaration?', options:[`x = 5`, `int x = 5;`, `var x equals 5`, `int x = 5`], correct:1, explain:`Java requires an explicit type (int), a name, an assigned value, and a terminating semicolon: int x = 5;`},
+    {type:'mc', code:`total = int("10") + 5
+print(total)`, lang:'python', q:'What does this code print?', options:['"105"','15','Error','"10"+5'], correct:1, explain:`int("10") converts the string "10" into the integer 10, so the expression becomes 10 + 5, which is 15.`},
+    {type:'challenge', prompt:`Write a few lines of Python that store your name, your age, and whether you're currently enrolled in a CS course, then print all three in one sentence using string conversion where needed.`, lang:'python', solution:`name = "Jordan"
+age = 16
+enrolled = True
+
+print(name + " is " + str(age) + " years old. Enrolled: " + str(enrolled))`}
+  ]
+},
+{
+  id:'l4', folder:'part_2_fundamentals', part:'Part II · Programming Fundamentals', file:'04_operators.py',
+  title:'Operators & Expressions',
+  objectives:[
+    'Use arithmetic operators including integer division and modulo',
+    'Apply correct operator precedence when evaluating expressions',
+    'Use comparison operators to produce boolean results',
+    'Combine boolean expressions with and, or, and not'
+  ],
+  blocks:[
+    {type:'p', text:`An <strong>expression</strong> is any combination of values and operators that evaluates to a single result. Getting comfortable predicting what an expression evaluates to — before you run it — is one of the most useful debugging skills you can build.`},
+    {type:'h2', text:'Arithmetic Operators'},
+    {type:'table', headers:['Operator','Meaning','Example','Result'], rows:[
+      ['+','Addition','5 + 2','7'],
+      ['-','Subtraction','5 - 2','3'],
+      ['*','Multiplication','5 * 2','10'],
+      ['/','True division','5 / 2','2.5'],
+      ['//','Integer (floor) division','5 // 2','2'],
+      ['%','Modulo (remainder)','5 % 2','1'],
+      ['**','Exponent','5 ** 2','25']
+    ]},
+    {type:'p', text:`<code>//</code> and <code>%</code> deserve special attention — you'll use them constantly, especially <code>%</code> for checking things like "is this number even?" (<code>n % 2 == 0</code>) or wrapping values around a range.`},
+    {type:'h2', text:'Order of Operations'},
+    {type:'p', text:`Python follows the same precedence rules as ordinary math: exponents first, then multiplication/division/floor-division/modulo (left to right), then addition/subtraction (left to right). Parentheses override everything.`},
+    {type:'code', lang:'python', code:`result = 5 + 2 * 3       # multiplication happens first
+print(result)             # 11, not 21
+
+result2 = (5 + 2) * 3     # parentheses force addition first
+print(result2)            # 21`},
+    {type:'h2', text:'Comparison and Logical Operators'},
+    {type:'p', text:`Comparison operators (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>) always produce a boolean: <code>True</code> or <code>False</code>. Logical operators combine boolean values: <code>and</code> requires both sides to be true, <code>or</code> requires at least one side, and <code>not</code> flips a value.`},
+    {type:'code', lang:'python', code:`age = 16
+has_permit = True
+
+can_drive_alone = age >= 18
+can_practice = age >= 15 and has_permit
+
+print(can_drive_alone)   # False
+print(can_practice)      # True`},
+    {type:'callout', variant:'tip', title:'Common trap', text:`A single equals sign (<code>=</code>) assigns a value. A double equals sign (<code>==</code>) compares two values. Mixing them up is one of the most common bugs beginners write — and one compilers/interpreters don't always catch for you.`}
+  ],
+  quiz:[
+    {type:'mc', code:`print(17 // 5, 17 % 5)`, lang:'python', q:'What does this print?', options:['3 2','3.4 0','2 3','17 5'], correct:0, explain:`17 // 5 floors to 3 (5 goes into 17 three times), and 17 % 5 is the remainder: 17 - 15 = 2.`},
+    {type:'mc', code:`print(4 + 3 * 2 ** 2)`, lang:'python', q:'What does this print?', options:['28','196','16','20'], correct:0, explain:`Order of operations: 2**2 = 4 first, then 3*4 = 12, then 4+12 = 16... `},
+    {type:'mc', q:'Which operator checks whether two values are equal?', options:['=','==','!=','equals'], correct:1, explain:`A single = assigns a value to a variable. A double == compares two values and produces True or False.`},
+    {type:'mc', code:`age = 20
+has_ticket = False
+print(age >= 18 and has_ticket)`, lang:'python', q:'What does this print?', options:['True','False','20','Error'], correct:1, explain:`and requires both sides to be True. age >= 18 is True, but has_ticket is False, so the whole expression is False.`},
+    {type:'challenge', prompt:`Write an expression that evaluates to True only if a number n is divisible by both 3 and 5 (hint: use % and and).`, lang:'python', solution:`n = 15
+divisible_by_both = (n % 3 == 0) and (n % 5 == 0)
+print(divisible_by_both)   # True`}
+  ]
+},
+  // === LESSON_INSERT_POINT === //
+];
+
+/* =========================================================
+   SYNTAX HIGHLIGHTING
+   ========================================================= */
+const PY_KEYWORDS = ['def','return','if','elif','else','for','while','in','class','import','from','True','False','None','and','or','not','break','continue','pass','self','try','except','finally','with','as','lambda','is','yield','raise','global','del','assert','print'];
+const JAVA_KEYWORDS = ['public','private','protected','class','static','void','int','double','float','long','char','boolean','String','if','else','for','while','do','return','new','extends','implements','this','true','false','null','import','package','try','catch','finally','throws','super','interface','final','abstract'];
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function highlightCode(code, lang){
+  const escaped = escapeHtml(code);
+  const isJava = lang === 'java';
+  const keywords = isJava ? JAVA_KEYWORDS : PY_KEYWORDS;
+  const commentSrc = isJava ? "//[^\\n]*" : "#[^\\n]*";
+  const stringSrc = "\"[^\"]*\"|'[^']*'";
+  const kwSrc = "\\b(?:" + keywords.join('|') + ")\\b";
+  const numSrc = "\\b\\d+\\.?\\d*\\b";
+  const master = new RegExp("(" + commentSrc + ")|(" + stringSrc + ")|(" + kwSrc + ")|(" + numSrc + ")", 'g');
+  return escaped.replace(master, function(m, c, s, k, n){
+    if (c) return '<span class="tok-c">' + c + '</span>';
+    if (s) return '<span class="tok-s">' + s + '</span>';
+    if (k) return '<span class="tok-k">' + k + '</span>';
+    if (n) return '<span class="tok-n">' + n + '</span>';
+    return m;
+  });
+}
+
+/* =========================================================
+   BLOCK RENDERER
+   ========================================================= */
+function renderBlock(block){
+  switch(block.type){
+    case 'p': { const el=document.createElement('p'); el.innerHTML=block.text; return el; }
+    case 'h2': { const el=document.createElement('h2'); el.textContent=block.text; return el; }
+    case 'h3': { const el=document.createElement('h3'); el.textContent=block.text; return el; }
+    case 'list': {
+      const el=document.createElement('ul');
+      block.items.forEach(function(item){ const li=document.createElement('li'); li.innerHTML=item; el.appendChild(li); });
+      return el;
+    }
+    case 'ol': {
+      const el=document.createElement('ol');
+      block.items.forEach(function(item){ const li=document.createElement('li'); li.innerHTML=item; el.appendChild(li); });
+      return el;
+    }
+    case 'code': {
+      const wrap=document.createElement('div'); wrap.className='code-block';
+      const bar=document.createElement('div'); bar.className='code-block-bar';
+      const dots=document.createElement('div'); dots.className='code-dots';
+      dots.innerHTML='<span></span><span></span><span></span>';
+      const label=document.createElement('div'); label.className='code-label';
+      label.textContent = block.lang==='java' ? 'java' : block.lang==='python' ? 'python' : (block.lang||'code');
+      bar.appendChild(dots); bar.appendChild(label);
+      const pre=document.createElement('pre'); const codeEl=document.createElement('code');
+      codeEl.innerHTML = highlightCode(block.code, block.lang);
+      pre.appendChild(codeEl); wrap.appendChild(bar); wrap.appendChild(pre);
+      return wrap;
+    }
+    case 'callout': {
+      const el=document.createElement('div'); el.className='callout callout-' + (block.variant||'tip');
+      const title=document.createElement('div'); title.className='callout-title'; title.textContent=block.title;
+      el.appendChild(title);
+      if (block.text){ const p=document.createElement('p'); p.innerHTML=block.text; el.appendChild(p); }
+      if (block.code){ el.appendChild(renderBlock({type:'code', lang:block.lang, code:block.code})); }
+      return el;
+    }
+    case 'table': {
+      const wrap=document.createElement('table'); wrap.className='ct';
+      const thead=document.createElement('thead'); const trh=document.createElement('tr');
+      block.headers.forEach(function(h){ const th=document.createElement('th'); th.textContent=h; trh.appendChild(th); });
+      thead.appendChild(trh); wrap.appendChild(thead);
+      const tbody=document.createElement('tbody');
+      block.rows.forEach(function(row){
+        const tr=document.createElement('tr');
+        row.forEach(function(cell){ const td=document.createElement('td'); td.textContent=cell; tr.appendChild(td); });
+        tbody.appendChild(tr);
+      });
+      wrap.appendChild(tbody);
+      return wrap;
+    }
+    default: return document.createElement('div');
+  }
+}
+
+/* =========================================================
+   QUIZ RENDERER
+   ========================================================= */
+function renderQuizItem(item, idx){
+  const container=document.createElement('div'); container.className='quiz-item';
+  if (item.type==='challenge'){
+    container.classList.add('quiz-challenge');
+    const p=document.createElement('p'); p.className='quiz-prompt';
+    p.innerHTML='<strong>Try it yourself —</strong> ' + item.prompt;
+    container.appendChild(p);
+    const btn=document.createElement('button'); btn.className='btn-secondary';
+    btn.textContent='show sample solution';
+    const solWrap=document.createElement('div'); solWrap.style.display='none'; solWrap.style.marginTop='12px';
+    solWrap.appendChild(renderBlock({type:'code', lang:item.lang, code:item.solution}));
+    btn.addEventListener('click', function(){
+      const hidden = solWrap.style.display==='none';
+      solWrap.style.display = hidden ? 'block' : 'none';
+      btn.textContent = hidden ? 'hide sample solution' : 'show sample solution';
+    });
+    container.appendChild(btn);
+    container.appendChild(solWrap);
+    return container;
+  }
+  if (item.code){ container.appendChild(renderBlock({type:'code', lang:item.lang, code:item.code})); }
+  const q=document.createElement('p'); q.className='quiz-question';
+  q.textContent=(idx+1) + '.  ' + item.q;
+  container.appendChild(q);
+  const optsWrap=document.createElement('div'); optsWrap.className='quiz-options';
+  const explain=document.createElement('div'); explain.className='quiz-explain'; explain.style.display='none';
+  let answered=false;
+  item.options.forEach(function(opt, i){
+    const btn=document.createElement('button'); btn.className='quiz-option'; btn.textContent=opt;
+    btn.addEventListener('click', function(){
+      if (answered) return;
+      answered=true;
+      const buttons=optsWrap.querySelectorAll('.quiz-option');
+      buttons.forEach(function(b, bi){
+        b.classList.add('disabled');
+        if (bi===item.correct) b.classList.add('correct');
+        else if (bi===i) b.classList.add('incorrect');
+      });
+      explain.textContent = (i===item.correct ? 'Correct — ' : 'Not quite — ') + item.explain;
+      explain.style.display='block';
+    });
+    optsWrap.appendChild(btn);
+  });
+  container.appendChild(optsWrap);
+  container.appendChild(explain);
+  return container;
+}
+
+/* =========================================================
+   NAVIGATION / STATE
+   ========================================================= */
+let completedLessons = new Set();
+let currentLessonId = null;
+
+function setTopbarTitle(t){
+  const el=document.getElementById('topbar-title');
+  if (el) el.textContent=t;
+}
+
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+
+function renderLesson(lesson){
+  const content=document.getElementById('content-area');
+  content.innerHTML='';
+  const idx=lessonsData.findIndex(function(l){ return l.id===lesson.id; });
+
+  const path=document.createElement('div'); path.className='path-bar';
+  path.innerHTML = 'cs_foundations<span class="sep">/</span>' + lesson.folder + '<span class="sep">/</span><span class="current">' + lesson.file + '</span>';
+  content.appendChild(path);
+
+  const h1=document.createElement('h1'); h1.textContent = pad(idx+1) + '  ' + lesson.title;
+  content.appendChild(h1);
+
+  const objBox=document.createElement('div'); objBox.className='objectives';
+  const objTitle=document.createElement('div'); objTitle.className='objectives-title';
+  objTitle.textContent='""" by the end of this lesson, you will be able to:';
+  objBox.appendChild(objTitle);
+  const objList=document.createElement('ul');
+  lesson.objectives.forEach(function(o){ const li=document.createElement('li'); li.textContent=o; objList.appendChild(li); });
+  objBox.appendChild(objList);
+  const objEnd=document.createElement('div'); objEnd.className='objectives-title'; objEnd.style.marginTop='8px'; objEnd.textContent='"""';
+  objBox.appendChild(objEnd);
+  content.appendChild(objBox);
+
+  lesson.blocks.forEach(function(b){ content.appendChild(renderBlock(b)); });
+
+  if (lesson.quiz && lesson.quiz.length){
+    const quizHeader=document.createElement('h2'); quizHeader.className='quiz-header'; quizHeader.textContent='Practice';
+    content.appendChild(quizHeader);
+    lesson.quiz.forEach(function(item,i){ content.appendChild(renderQuizItem(item,i)); });
+  }
+
+  const footer=document.createElement('div'); footer.className='lesson-footer';
+  const prevBtn=document.createElement('button'); prevBtn.className='btn-secondary'; prevBtn.textContent='← previous';
+  prevBtn.disabled = idx<=0;
+  prevBtn.addEventListener('click', function(){ if (idx>0) selectLesson(lessonsData[idx-1].id); });
+
+  const completeBtn=document.createElement('button'); completeBtn.className='btn-primary'; completeBtn.id='complete-btn';
+  updateCompleteBtn(completeBtn, lesson.id);
+  completeBtn.addEventListener('click', function(){ toggleComplete(lesson.id, completeBtn); });
+
+  const nextBtn=document.createElement('button'); nextBtn.className='btn-secondary'; nextBtn.textContent='next →';
+  nextBtn.disabled = idx>=lessonsData.length-1;
+  nextBtn.addEventListener('click', function(){ if (idx<lessonsData.length-1) selectLesson(lessonsData[idx+1].id); });
+
+  footer.appendChild(prevBtn); footer.appendChild(completeBtn); footer.appendChild(nextBtn);
+  content.appendChild(footer);
+
+  setTopbarTitle(lesson.file);
+  content.scrollTop=0; window.scrollTo(0,0);
+}
+
+function selectLesson(id){
+  currentLessonId=id;
+  const lesson=lessonsData.find(function(l){ return l.id===id; });
+  if (!lesson) return;
+  renderLesson(lesson);
+  highlightSidebar(id);
+  closeMobileSidebar();
+}
+
+function highlightSidebar(id){
+  document.querySelectorAll('.nav-item').forEach(function(el){ el.classList.toggle('active', el.dataset.id===id); });
+  const homeEl=document.querySelector('.nav-home');
+  if (homeEl) homeEl.classList.toggle('active', id===null);
+}
+
+function buildSidebar(){
+  const nav=document.getElementById('sidebar-nav');
+  nav.innerHTML='';
+  const homeItem=document.createElement('div'); homeItem.className='nav-home'; homeItem.textContent='home.md';
+  homeItem.addEventListener('click', function(){ showHome(); });
+  nav.appendChild(homeItem);
+  let lastFolder=null;
+  lessonsData.forEach(function(lesson){
+    if (lesson.folder!==lastFolder){
+      lastFolder=lesson.folder;
+      const partHeader=document.createElement('div'); partHeader.className='nav-part';
+      partHeader.innerHTML='<span class="folder-icon">▸</span>' + lesson.folder + '/';
+      nav.appendChild(partHeader);
+    }
+    const item=document.createElement('div'); item.className='nav-item'; item.dataset.id=lesson.id;
+    if (completedLessons.has(lesson.id)) item.classList.add('complete');
+    const dot=document.createElement('span'); dot.className='nav-dot'; dot.textContent = completedLessons.has(lesson.id) ? '●' : '○';
+    const label=document.createElement('span'); label.textContent=lesson.file;
+    item.appendChild(dot); item.appendChild(label);
+    item.addEventListener('click', function(){ selectLesson(lesson.id); });
+    nav.appendChild(item);
+  });
+  if (currentLessonId) highlightSidebar(currentLessonId);
+  updateProgressBar();
+}
+
+function updateProgressBar(){
+  const bar=document.getElementById('progress-fill');
+  const label=document.getElementById('progress-label');
+  const pct = lessonsData.length ? Math.round((completedLessons.size/lessonsData.length)*100) : 0;
+  if (bar) bar.style.width=pct+'%';
+  if (label) label.textContent = pad(completedLessons.size) + ' / ' + lessonsData.length + ' complete';
+}
+
+function updateCompleteBtn(btn, id){
+  const done=completedLessons.has(id);
+  btn.textContent = done ? '✓ completed' : 'mark complete';
+  btn.classList.toggle('is-complete', done);
+}
+
+async function toggleComplete(id, btn){
+  if (completedLessons.has(id)) completedLessons.delete(id);
+  else completedLessons.add(id);
+  updateCompleteBtn(btn, id);
+  buildSidebar();
+  try{
+    await window.storage.set('completed-lessons', JSON.stringify(Array.from(completedLessons)), false);
+  }catch(e){ console.error('progress save failed', e); }
+}
+
+async function loadProgress(){
+  try{
+    const res=await window.storage.get('completed-lessons', false);
+    if (res && res.value) completedLessons=new Set(JSON.parse(res.value));
+  }catch(e){ completedLessons=new Set(); }
+  buildSidebar();
+}
+
+async function resetProgress(){
+  completedLessons=new Set();
+  try{ await window.storage.set('completed-lessons', JSON.stringify([]), false); }catch(e){}
+  buildSidebar();
+  if (currentLessonId){
+    const btn=document.getElementById('complete-btn');
+    if (btn) updateCompleteBtn(btn, currentLessonId);
+  }
+}
+
+function openMobileSidebar(){ document.getElementById('app').classList.add('sidebar-open'); }
+function closeMobileSidebar(){ document.getElementById('app').classList.remove('sidebar-open'); }
+
+/* =========================================================
+   HOME VIEW
+   ========================================================= */
+function showHome(){
+  currentLessonId=null;
+  const content=document.getElementById('content-area');
+  const parts=[];
+  lessonsData.forEach(function(l){
+    let p=parts.find(function(x){ return x.name===l.part; });
+    if (!p){ p={name:l.part, folder:l.folder, count:0, firstId:l.id}; parts.push(p); }
+    p.count++;
+  });
+  let partsHtml='';
+  parts.forEach(function(p){
+    partsHtml += '<div class="part-card" data-first="'+p.firstId+'"><div><h3>▸ '+p.folder+'/</h3><p>'+p.name.split('·')[1].trim()+'</p></div><div class="count">'+p.count+' files →</div></div>';
+  });
+  content.innerHTML = `
+    <div class="home-hero">
+      <div class="path-bar">cs_foundations<span class="sep">/</span><span class="current">home.md</span></div>
+      <h1>CS Foundations<span class="cursor-blink" style="background:var(--amber)"></span></h1>
+      <p>A complete, self-paced computer science course built on three respected standards: <strong>AP Computer Science A</strong> (Java), <strong>AP Computer Science Principles</strong>, and <strong>MIT's 6.0001 / 6.100A</strong> (Python). Eighteen lessons move from computational thinking through data structures and the impact of computing — each with worked examples and hands-on practice.</p>
+    </div>
+    <div class="track-grid">
+      <div class="track-card"><h4>taking ap csa?</h4><p>Focus on Parts II–IV. Watch for the amber "AP CS A (Java)" boxes — they translate each Python example into Java syntax.</p></div>
+      <div class="track-card"><h4>taking ap csp?</h4><p>Parts I, IV (concepts), and V map directly onto the CSP Big Ideas: computational thinking, algorithms, systems, and impact.</p></div>
+      <div class="track-card"><h4>following mit 6.0001?</h4><p>The Python examples running through Parts I–IV mirror the flow of MIT's intro programming course.</p></div>
+    </div>
+    <div class="part-list">${partsHtml}</div>
+  `;
+  content.querySelectorAll('.part-card').forEach(function(card){
+    card.addEventListener('click', function(){ selectLesson(card.dataset.first); });
+  });
+  highlightSidebar(null);
+  setTopbarTitle('home.md');
+  closeMobileSidebar();
+  content.scrollTop=0; window.scrollTo(0,0);
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+document.addEventListener('DOMContentLoaded', function(){
+  loadProgress().then(function(){ showHome(); });
+  const hamburger=document.getElementById('hamburger-btn');
+  if (hamburger) hamburger.addEventListener('click', openMobileSidebar);
+  const overlay=document.getElementById('sidebar-overlay');
+  if (overlay) overlay.addEventListener('click', closeMobileSidebar);
+  const resetBtn=document.getElementById('reset-progress-btn');
+  if (resetBtn) resetBtn.addEventListener('click', function(){
+    if (confirm('Reset all progress? This cannot be undone.')) resetProgress();
+  });
+});
+</script>
+</body>
+</html>
