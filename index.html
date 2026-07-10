@@ -68,11 +68,21 @@ h1,h2,h3,h4,.nav-part,.logo,.btn-primary,.btn-secondary,.nav-item,.nav-home,
 .progress-wrap{ margin-top:14px; font-size:.68rem; color:var(--dark-text-soft); display:flex; justify-content:space-between; }
 .progress-track{ background:var(--panel-dark-line); height:4px; margin-top:6px; }
 .progress-fill{ background:var(--amber); height:100%; width:0%; transition:width .3s ease; }
-.nav-home{ padding:10px 18px; margin:10px 8px 0; cursor:pointer; font-size:.78rem; color:var(--dark-text); border-radius:var(--radius); }
-.nav-home:hover, .nav-home.active{ background:var(--panel-dark-line); color:#fff; }
+.nav-home,
+.nav-part,
+.nav-item{
+  background:none;
+  border:none;
+  width:100%;
+  text-align:left;
+}
+
+.nav-home{ padding:10px 18px; margin:10px 8px 0; cursor:pointer; font-size:.78rem; color:var(--dark-text-soft); border-radius:var(--radius); }
+.nav-home:hover,
+.nav-home.active{ background:var(--panel-dark-line); color:#fff; }
 .nav-part{ font-size:.72rem; padding:16px 18px 4px; color:var(--dark-text-soft); }
 .nav-part .folder-icon{ color:var(--amber); margin-right:3px; }
-.nav-item{ padding:6px 18px 6px 32px; margin:0 8px; cursor:pointer; font-size:.75rem; display:flex; align-items:center; gap:7px; border-radius:var(--radius); color:var(--dark-text); }
+.nav-item{ padding:6px 18px 6px 32px; margin:0 8px; cursor:pointer; font-size:.75rem; display:flex; align-items:center; gap:7px; border-radius:var(--radius); color:var(--dark-text-soft); }
 .nav-item:hover{ background:var(--panel-dark-line); color:#fff; }
 .nav-item.active{ background:var(--panel-dark-line); color:var(--amber); }
 .nav-dot{ font-size:.6rem; color:var(--dark-text-soft); flex-shrink:0; }
@@ -388,7 +398,7 @@ print(bin(22))   # '0b10110'`}
   title:'Variables & Data Types',
   objectives:[
     'Create and reassign variables to store values',
-    'Identify Python\'core primitive data types',
+    `Identify Python's core primitive data types`,
     'Explain the difference between dynamic and static typing',
     'Convert values between types explicitly'
   ],
@@ -488,7 +498,7 @@ print(can_practice)      # True`},
   ],
   quiz:[
     {type:'mc', code:`print(17 // 5, 17 % 5)`, lang:'python', q:'What does this print?', options:['3 2','3.4 0','2 3','17 5'], correct:0, explain:`17 // 5 floors to 3 (5 goes into 17 three times), and 17 % 5 is the remainder: 17 - 15 = 2.`},
-    {type:'mc', code:`print(4 + 3 * 2 ** 2)`, lang:'python', q:'What does this print?', options:['28','196','16','20'], correct:0, explain:`Order of operations: 2**2 = 4 first, then 3*4 = 12, then 4+12 = 16... `},
+    {type:'mc', code:`print(4 + 3 * 2 ** 2)`, lang:'python', q:'What does this print?', options:['28','196','16','20'], correct:0, explain:`Order of operations: exponents come first (2**2 = 4), then multiplication (3*4 = 12), then addition (4 + 12 = 16).`},
     {type:'mc', q:'Which operator checks whether two values are equal?', options:['=','==','!=','equals'], correct:1, explain:`A single = assigns a value to a variable. A double == compares two values and produces True or False.`},
     {type:'mc', code:`age = 20
 has_ticket = False
@@ -496,6 +506,918 @@ print(age >= 18 and has_ticket)`, lang:'python', q:'What does this print?', opti
     {type:'challenge', prompt:`Write an expression that evaluates to True only if a number n is divisible by both 3 and 5 (hint: use % and and).`, lang:'python', solution:`n = 15
 divisible_by_both = (n % 3 == 0) and (n % 5 == 0)
 print(divisible_by_both)   # True`}
+  ]
+},
+{
+  id:'l5', folder:'part_2_fundamentals', part:'Part II · Programming Fundamentals', file:'05_conditionals.py',
+  title:'Conditionals & Boolean Logic',
+  objectives:[
+    `Write if / elif / else chains to control program flow`,
+    `Evaluate compound boolean expressions using and, or, and not`,
+    `Build a truth table for common logical operators`,
+    `Avoid the classic beginner mistake of confusing = with ==`
+  ],
+  blocks:[
+    {type:'p', text:`Every program you've written so far runs the same steps in the same order every time. Real programs need to make <strong>decisions</strong> — charge a different shipping rate for different countries, show an error for invalid input, unlock a level once a score is high enough. <strong>Conditionals</strong> are how a program branches based on data.`},
+    {type:'h2', text:'The if / elif / else Chain'},
+    {type:'p', text:`Python checks each condition top to bottom and runs the <strong>first</strong> branch that evaluates to <code>True</code>. If none match, <code>else</code> catches everything else. Only one branch ever runs.`},
+    {type:'code', lang:'python', code:`score = 82
+
+if score >= 90:
+    grade = "A"
+elif score >= 80:
+    grade = "B"
+elif score >= 70:
+    grade = "C"
+else:
+    grade = "F"
+
+print(grade)   # "B"`},
+    {type:'h2', text:'Truth Tables'},
+    {type:'p', text:`<code>and</code>, <code>or</code>, and <code>not</code> combine boolean values according to fixed rules. It's worth memorizing this table cold — you'll use it every time you write a compound condition.`},
+    {type:'table', headers:['P','Q','P and Q','P or Q','not P'], rows:[
+      ['True','True','True','True','False'],
+      ['True','False','False','True','False'],
+      ['False','True','False','True','True'],
+      ['False','False','False','False','True']
+    ]},
+    {type:'h2', text:'Nested Conditionals'},
+    {type:'p', text:`Conditionals can live inside other conditionals, letting you check a second condition only after the first one passes.`},
+    {type:'code', lang:'python', code:`temperature = 78
+is_raining = False
+
+if temperature > 70:
+    if is_raining:
+        print("Warm, but bring an umbrella")
+    else:
+        print("Perfect day outside")
+else:
+    print("Grab a jacket")`},
+    {type:'callout', variant:'java', title:'AP CS A (Java): if / else syntax', text:`Java conditionals need parentheses around the condition and curly braces around each block (Python uses indentation instead of braces).`, lang:'java', code:`int score = 82;
+String grade;
+
+if (score >= 90) {
+    grade = "A";
+} else if (score >= 80) {
+    grade = "B";
+} else {
+    grade = "F";
+}`}
+  ],
+  quiz:[
+    {type:'mc', code:`age = 20
+has_id = False
+print(age >= 18 and has_id)`, lang:'python', q:'What does this print?', options:['True','False','20','Error'], correct:1, explain:`and needs both sides to be True. age >= 18 is True, but has_id is False, so the whole expression is False.`},
+    {type:'mc', q:'In an if / elif / else chain, what happens once one branch\\u2019s condition evaluates to True?', options:['Every remaining branch still runs','Python stops checking and runs only that branch','The program crashes','All branches run in reverse order'], correct:1, explain:`Only the first matching branch runs — Python skips every condition after it, all the way to the end of the chain.`},
+    {type:'mc', q:'What is the result of (not True) or False?', options:['True','False','Error','None'], correct:1, explain:`not True is False. False or False is False.`},
+    {type:'mc', code:`x = 5
+if x = 5:
+    print("five")`, lang:'python', q:'Why does this code fail to run correctly?', options:['x is not defined','5 is not a valid number','It uses = (assignment) instead of == (comparison) inside the condition','print needs two arguments'], correct:2, explain:`A single = assigns a value; conditions need the comparison operator ==. Python actually raises a SyntaxError here, which is its way of catching this classic mistake for you.`},
+    {type:'challenge', prompt:`Write a nested conditional that prints a movie ticket price: $8 for ages under 13, $15 for ages 13-64, and $10 for ages 65+.`, lang:'python', solution:`age = 70
+
+if age < 13:
+    price = 8
+elif age < 65:
+    price = 15
+else:
+    price = 10
+
+print("Ticket price: $" + str(price))`}
+  ]
+},
+{
+  id:'l6', folder:'part_2_fundamentals', part:'Part II · Programming Fundamentals', file:'06_loops.py',
+  title:'Loops & Iteration',
+  objectives:[
+    `Use for loops with range() for definite iteration`,
+    `Use while loops for indefinite iteration`,
+    `Apply break and continue to control loop flow`,
+    `Trace the output of nested loops by hand`
+  ],
+  blocks:[
+    {type:'p', text:`One of the biggest advantages a computer has over a human is that it never gets bored repeating the same task a million times. <strong>Loops</strong> let you repeat a block of code without copy-pasting it.`},
+    {type:'h2', text:'The for Loop'},
+    {type:'p', text:`Use a <code>for</code> loop when you know how many times you want to repeat — or when you're stepping through a sequence like a list or string. <code>range(n)</code> produces the numbers <code>0</code> through <code>n-1</code>.`},
+    {type:'code', lang:'python', code:`for i in range(5):
+    print(i)
+# 0
+# 1
+# 2
+# 3
+# 4
+
+fruits = ["apple", "banana", "cherry"]
+for fruit in fruits:
+    print(fruit.upper())`},
+    {type:'h2', text:'The while Loop'},
+    {type:'p', text:`Use a <code>while</code> loop when you don't know in advance how many repetitions you'll need — it keeps running as long as its condition stays <code>True</code>. You are responsible for updating something inside the loop so the condition eventually becomes <code>False</code>.`},
+    {type:'code', lang:'python', code:`count = 0
+while count < 5:
+    print(count)
+    count += 1   # without this line, the loop never ends`},
+    {type:'callout', variant:'tip', title:'Watch for infinite loops', text:`If a while loop's condition never becomes False, your program will hang forever. Before running a while loop, ask yourself: "what line of code makes this condition eventually false?"`},
+    {type:'h2', text:'Nested Loops'},
+    {type:'p', text:`A loop inside another loop runs the inner loop completely for every single pass of the outer loop.`},
+    {type:'code', lang:'python', code:`for row in range(3):
+    for col in range(2):
+        print("row", row, "col", col)
+# runs the inner loop 2 times for each of the 3 outer passes
+# total prints: 3 * 2 = 6`},
+    {type:'h2', text:'break and continue'},
+    {type:'p', text:`<code>break</code> exits the loop immediately. <code>continue</code> skips the rest of the current pass and moves on to the next one.`},
+    {type:'code', lang:'python', code:`for n in range(10):
+    if n == 5:
+        break        # stop the loop entirely
+    if n % 2 == 0:
+        continue     # skip even numbers, go to next n
+    print(n)         # only odd numbers below 5 print: 1, 3`},
+    {type:'callout', variant:'java', title:'AP CS A (Java): for loop syntax', text:`Java's for loop spells out its initialization, condition, and update in one line.`, lang:'java', code:`for (int i = 0; i < 5; i++) {
+    System.out.println(i);
+}`}
+  ],
+  quiz:[
+    {type:'mc', code:`for i in range(3):
+    print(i)`, lang:'python', q:'What does this print?', options:['1 2 3','0 1 2','0 1 2 3','1 2'], correct:1, explain:`range(3) produces 0, 1, 2 — it stops before reaching 3.`},
+    {type:'mc', code:`count = 0
+for i in range(3):
+    for j in range(2):
+        count += 1
+print(count)`, lang:'python', q:'What does this print?', options:['5','6','3','2'], correct:1, explain:`The inner loop runs 2 times for each of the 3 outer passes: 3 * 2 = 6 total increments.`},
+    {type:'mc', q:'What is the key difference between break and continue?', options:['They do the same thing','break exits the loop entirely; continue skips to the next iteration','continue exits the loop entirely; break skips to the next iteration','break only works in while loops'], correct:1, explain:`break stops the loop completely. continue skips the rest of the current pass but keeps looping.`},
+    {type:'fill', q:'Fill in the blank: a while loop whose condition never becomes False is called an ______ loop.', accept:['infinite'], explain:`A while loop that never reaches a False condition will run forever — this is called an infinite loop, and it's one of the most common bugs beginners write.`},
+    {type:'challenge', prompt:`Write a loop that adds up the numbers from 1 to 10 (inclusive) and prints the total.`, lang:'python', solution:`total = 0
+for n in range(1, 11):
+    total += n
+
+print(total)   # 55`}
+  ]
+},
+{
+  id:'l7', folder:'part_2_fundamentals', part:'Part II · Programming Fundamentals', file:'07_functions.py',
+  title:'Functions & Scope',
+  objectives:[
+    `Define functions with parameters and return values`,
+    `Distinguish between parameters and arguments`,
+    `Explain the difference between local and global scope`,
+    `Use default parameter values`
+  ],
+  blocks:[
+    {type:'p', text:`A <strong>function</strong> is a named, reusable block of code. Instead of copy-pasting the same logic everywhere you need it, you define it once and <em>call</em> it by name whenever it's needed — a principle programmers call "Don't Repeat Yourself" (DRY).`},
+    {type:'h2', text:'Defining and Calling Functions'},
+    {type:'code', lang:'python', code:`def square(x):
+    return x * x
+
+result = square(5)
+print(result)   # 25`},
+    {type:'p', text:`The name <code>x</code> inside the definition is a <strong>parameter</strong> — a placeholder. The value <code>5</code> you pass in when calling the function is the <strong>argument</strong>. People often use the words interchangeably in conversation, but the distinction matters when reading official documentation.`},
+    {type:'h2', text:'Return Values'},
+    {type:'p', text:`<code>return</code> sends a value back to wherever the function was called, and immediately ends the function. A function with no <code>return</code> statement automatically returns <code>None</code>.`},
+    {type:'code', lang:'python', code:`def greet(name):
+    print("Hello, " + name)   # this prints, but doesn't return anything
+
+output = greet("Ada")
+print(output)   # None`},
+    {type:'h2', text:'Local vs. Global Scope'},
+    {type:'p', text:`A variable created inside a function is <strong>local</strong> — it only exists while that function is running, and disappears afterward. Code outside the function can't see it.`},
+    {type:'code', lang:'python', code:`def calculate():
+    result = 42   # local variable
+    return result
+
+calculate()
+# print(result)   # NameError: 'result' is not defined out here`},
+    {type:'h2', text:'Default Parameters'},
+    {type:'p', text:`You can give a parameter a default value, making it optional when the function is called.`},
+    {type:'code', lang:'python', code:`def power(base, exponent=2):
+    return base ** exponent
+
+print(power(5))       # 25  (uses default exponent of 2)
+print(power(5, 3))    # 125 (overrides the default)`},
+    {type:'callout', variant:'java', title:'AP CS A (Java): method syntax', text:`Java methods must declare a return type up front (or void if nothing is returned), and every parameter needs an explicit type.`, lang:'java', code:`public static int square(int x) {
+    return x * x;
+}
+
+public static void greet(String name) {
+    System.out.println("Hello, " + name);
+    // no return statement needed — return type is void
+}`}
+  ],
+  quiz:[
+    {type:'mc', code:`def double(n):
+    return n * 2
+
+print(double(7))`, lang:'python', q:'What does this print?', options:['7','14','double(7)','Error'], correct:1, explain:`The function returns n * 2, which is 7 * 2 = 14.`},
+    {type:'mc', q:'What does a Python function return if it has no return statement at all?', options:['0','An empty string','None','It raises an error'], correct:2, explain:`A function without a return statement implicitly returns None.`},
+    {type:'mc', code:`def f():
+    x = 10
+    return x
+
+f()
+print(x)`, lang:'python', q:'What happens when this code runs?', options:['It prints 10','It prints nothing','NameError — x only exists inside f()','It prints None'], correct:2, explain:`x is local to f() — it's created and destroyed inside the function call. It was never defined in the outer scope, so referencing it there raises a NameError.`},
+    {type:'mc', code:`def greet(name="friend"):
+    return "Hi, " + name
+
+print(greet())`, lang:'python', q:'What does this print?', options:['Hi, friend','Hi, name','Error — name is required','Hi, '], correct:0, explain:`Since no argument was passed, name falls back to its default value, "friend".`},
+    {type:'challenge', prompt:`Write a function called "is_even" that takes a number and returns True if it's even, False otherwise. Give it a default parameter value of 0.`, lang:'python', solution:`def is_even(n=0):
+    return n % 2 == 0
+
+print(is_even(4))    # True
+print(is_even(7))    # False
+print(is_even())     # True (uses default of 0)`}
+  ]
+},
+{
+  id:'l8', folder:'part_2_fundamentals', part:'Part II · Programming Fundamentals', file:'08_strings_lists.py',
+  title:'Strings, Arrays & Lists',
+  objectives:[
+    `Index and slice strings to extract characters and substrings`,
+    `Use common string methods`,
+    `Perform core list operations: append, index, length, iteration`,
+    `Distinguish Python lists from Java arrays and ArrayLists`
+  ],
+  blocks:[
+    {type:'p', text:`Strings and lists are both <strong>sequences</strong> — ordered collections you can index into, slice, and loop over. Once indexing and slicing click for one of them, they work almost identically for the other.`},
+    {type:'h2', text:'String Indexing & Slicing'},
+    {type:'p', text:`Each character in a string has a position, or <strong>index</strong>, starting at 0. Negative indices count backward from the end. A <strong>slice</strong> <code>[start:end]</code> grabs a range of characters — up to, but not including, <code>end</code>.`},
+    {type:'code', lang:'python', code:`s = "Hello"
+print(s[0])      # 'H'
+print(s[-1])     # 'o'  (last character)
+print(s[1:4])    # 'ell'
+print(len(s))    # 5`},
+    {type:'callout', variant:'tip', title:'Strings are immutable', text:`You cannot change a character in place (s[0] = "J" raises an error). String methods always return a brand-new string rather than modifying the original.`},
+    {type:'h2', text:'Common String Methods'},
+    {type:'code', lang:'python', code:`text = "Hello World"
+print(text.upper())        # 'HELLO WORLD'
+print(text.lower())        # 'hello world'
+print(text.split(" "))     # ['Hello', 'World']
+print(text.replace("World", "Python"))  # 'Hello Python'`},
+    {type:'h2', text:'Lists'},
+    {type:'p', text:`A Python <strong>list</strong> is an ordered, resizable collection that can grow, shrink, and hold any mix of types.`},
+    {type:'code', lang:'python', code:`scores = [88, 95, 71]
+scores.append(100)          # add to the end
+print(scores)                # [88, 95, 71, 100]
+print(scores[1])             # 95
+print(len(scores))           # 4
+
+for score in scores:
+    print(score)`},
+    {type:'h2', text:'2D Lists'},
+    {type:'p', text:`A list of lists represents a grid — useful for anything from tic-tac-toe boards to spreadsheets.`},
+    {type:'code', lang:'python', code:`grid = [
+    [1, 2, 3],
+    [4, 5, 6]
+]
+print(grid[1][2])   # 6  (row 1, column 2)`},
+    {type:'callout', variant:'java', title:'AP CS A (Java): arrays vs. ArrayList', text:`Java arrays have a fixed size decided at creation and hold one declared type. ArrayList, from java.util, resizes dynamically — closer to a Python list, but every element still has to match one type.`, lang:'java', code:`int[] scores = new int[3];   // fixed size of 3, all ints
+scores[0] = 88;
+
+ArrayList<Integer> list = new ArrayList<Integer>();
+list.add(88);
+list.add(95);
+System.out.println(list.get(1));   // 95`}
+  ],
+  quiz:[
+    {type:'mc', code:`s = "Computer"
+print(s[2:5])`, lang:'python', q:'What does this print?', options:['Com','mpu','put','omp'], correct:1, explain:`Index 2 is 'm', index 3 is 'p', index 4 is 'u'. The slice [2:5] includes indices 2, 3, 4 and stops before 5, giving "mpu".`},
+    {type:'mc', code:`nums = [10, 20, 30]
+nums.append(40)
+print(nums[3])`, lang:'python', q:'What does this print?', options:['30','40','Error — index 3 is out of range','10'], correct:1, explain:`After appending 40, the list is [10, 20, 30, 40]. Index 3 (the fourth element) is 40.`},
+    {type:'mc', q:'What is the key difference between a Java array and a Java ArrayList?', options:['Arrays can hold mixed types; ArrayList cannot','ArrayList has a fixed size; arrays resize freely','Arrays have a fixed size set at creation; ArrayList can grow and shrink dynamically','There is no real difference'], correct:2, explain:`A Java array's size is locked in when it's created. ArrayList, by contrast, can grow or shrink as elements are added or removed.`},
+    {type:'mc', code:`grid = [[1, 2], [3, 4], [5, 6]]
+print(grid[2][0])`, lang:'python', q:'What does this print?', options:['1','2','5','6'], correct:2, explain:`grid[2] is the third row, [5, 6]. Index [0] of that row is 5.`},
+    {type:'challenge', prompt:`Given the list [5, 12, 8, 21, 3], write code that prints only the values greater than 10.`, lang:'python', solution:`numbers = [5, 12, 8, 21, 3]
+
+for n in numbers:
+    if n > 10:
+        print(n)
+# prints: 12, 21`}
+  ]
+},
+{
+  id:'l9', folder:'part_3_oop_recursion', part:'Part III · Object-Oriented Programming & Recursion', file:'09_classes_objects.py',
+  title:'Classes & Objects',
+  objectives:[
+    `Define a class with attributes and methods`,
+    `Create (instantiate) objects from a class`,
+    `Explain the role of __init__ and self`,
+    `Describe encapsulation at a basic level`
+  ],
+  blocks:[
+    {type:'p', text:`Every program so far has worked with separate variables and functions. <strong>Object-oriented programming</strong> (OOP) bundles related data and behavior together into a single unit called an <strong>object</strong>. A <strong>class</strong> is the blueprint you write once; each object built from it is called an <strong>instance</strong>.`},
+    {type:'h2', text:'Defining a Class'},
+    {type:'code', lang:'python', code:`class Dog:
+    def __init__(self, name, breed):
+        self.name = name
+        self.breed = breed
+
+    def bark(self):
+        print(self.name + " says Woof!")`},
+    {type:'p', text:`<code>__init__</code> is the <strong>constructor</strong> — Python calls it automatically whenever a new object is created, to set up that object's starting data. <code>self</code> refers to "this particular object" — it's how a method reaches the data that belongs to the specific instance it's being called on.`},
+    {type:'h2', text:'Creating Objects (Instances)'},
+    {type:'code', lang:'python', code:`rex = Dog("Rex", "Labrador")
+fido = Dog("Fido", "Poodle")
+
+rex.bark()    # "Rex says Woof!"
+fido.bark()   # "Fido says Woof!"
+print(rex.breed)   # "Labrador"`},
+    {type:'p', text:`<code>rex</code> and <code>fido</code> are two separate objects built from the same <code>Dog</code> blueprint — each with its own independent copy of <code>name</code> and <code>breed</code>.`},
+    {type:'h2', text:'Encapsulation'},
+    {type:'p', text:`<strong>Encapsulation</strong> means bundling an object's data with the methods that operate on it, and controlling how outside code is allowed to access or change that data — instead of scattering loose variables and functions that could accidentally interfere with each other.`},
+    {type:'callout', variant:'java', title:'AP CS A (Java): class syntax', text:`Java classes declare a constructor with the same name as the class, and typically mark fields private, only exposing them through public getter methods — a stricter, more explicit form of encapsulation than Python's convention-based approach.`, lang:'java', code:`public class Dog {
+    private String name;
+    private String breed;
+
+    public Dog(String name, String breed) {
+        this.name = name;
+        this.breed = breed;
+    }
+
+    public void bark() {
+        System.out.println(name + " says Woof!");
+    }
+
+    public String getBreed() {
+        return breed;
+    }
+}`}
+  ],
+  quiz:[
+    {type:'mc', code:`class Cat:
+    def __init__(self, name):
+        self.name = name
+
+whiskers = Cat("Whiskers")
+print(whiskers.name)`, lang:'python', q:'What does this print?', options:['Cat','name','Whiskers','Error'], correct:2, explain:`__init__ runs automatically when Cat("Whiskers") is called, storing "Whiskers" in self.name. Accessing whiskers.name retrieves it.`},
+    {type:'mc', q:'Inside a method, what does self refer to?', options:['The class definition itself','The specific object the method is being called on','A global variable','Nothing — it is optional and unused'], correct:1, explain:`self is how a method accesses the data belonging to the particular instance it was called on — it distinguishes "this dog" from every other Dog object.`},
+    {type:'mc', q:'What is the relationship between a class and an object?', options:['They are the same thing','A class is a specific example of an object','An object is an instance created from a class blueprint','A class can only ever create one object'], correct:2, explain:`The class is the blueprint (e.g., Dog); an object is one specific thing built from that blueprint (e.g., rex).`},
+    {type:'mc', code:`class Counter:
+    def __init__(self):
+        self.count = 0
+    def increment(self):
+        self.count += 1
+
+c = Counter()
+c.increment()
+c.increment()
+print(c.count)`, lang:'python', q:'What does this print?', options:['0','1','2','Error'], correct:2, explain:`count starts at 0, and each call to increment() adds 1 — two calls bring it to 2.`},
+    {type:'challenge', prompt:`Design a Book class with title, author, and pages attributes, plus a method summary() that prints "<title> by <author> (<pages> pages)". Create one instance and call summary() on it.`, lang:'python', solution:`class Book:
+    def __init__(self, title, author, pages):
+        self.title = title
+        self.author = author
+        self.pages = pages
+
+    def summary(self):
+        print(self.title + " by " + self.author + " (" + str(self.pages) + " pages)")
+
+b = Book("Dune", "Frank Herbert", 412)
+b.summary()   # "Dune by Frank Herbert (412 pages)"`}
+  ]
+},
+{
+  id:'l10', folder:'part_3_oop_recursion', part:'Part III · Object-Oriented Programming & Recursion', file:'10_inheritance.py',
+  title:'Inheritance & Polymorphism',
+  objectives:[
+    `Create subclasses that inherit from a superclass`,
+    `Override an inherited method in a subclass`,
+    `Use polymorphism to treat different objects through one common interface`,
+    `Call a superclass's constructor with super()`
+  ],
+  blocks:[
+    {type:'p', text:`<strong>Inheritance</strong> lets a new class reuse the attributes and methods of an existing one, then add or change only what's different. It models an "is-a" relationship: a Dog <em>is an</em> Animal, a Poodle <em>is a</em> Dog.`},
+    {type:'h2', text:'Creating a Subclass'},
+    {type:'code', lang:'python', code:`class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        print(self.name + " makes a sound")
+
+class Dog(Animal):        # Dog inherits from Animal
+    def speak(self):       # override: replace the parent's version
+        print(self.name + " barks")
+
+class Cat(Animal):
+    def speak(self):
+        print(self.name + " meows")`},
+    {type:'p', text:`<code>Dog</code> and <code>Cat</code> automatically get everything <code>Animal</code> has (like the constructor that sets <code>self.name</code>), and each <strong>overrides</strong> <code>speak()</code> with its own version.`},
+    {type:'h2', text:'Polymorphism'},
+    {type:'p', text:`<strong>Polymorphism</strong> means you can call the same method name on different types of objects, and each one responds in its own way — you don't need to know or check which exact subclass you're dealing with.`},
+    {type:'code', lang:'python', code:`animals = [Dog("Rex"), Cat("Whiskers"), Dog("Fido")]
+
+for a in animals:
+    a.speak()
+# Rex barks
+# Whiskers meows
+# Fido barks`},
+    {type:'h2', text:'Using super()'},
+    {type:'p', text:`When a subclass needs to run the parent class's version of a method (often inside its own constructor) before adding its own behavior, it calls <code>super()</code>.`},
+    {type:'code', lang:'python', code:`class Puppy(Dog):
+    def __init__(self, name, age_months):
+        super().__init__(name)   # run Animal's __init__ first
+        self.age_months = age_months`},
+    {type:'callout', variant:'java', title:'AP CS A (Java): extends and @Override', text:`Java uses the extends keyword for inheritance and the @Override annotation to flag that a method is intentionally replacing its parent's version.`, lang:'java', code:`public class Dog extends Animal {
+    @Override
+    public void speak() {
+        System.out.println(name + " barks");
+    }
+}`}
+  ],
+  quiz:[
+    {type:'mc', code:`class Shape:
+    def area(self):
+        return 0
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+    def area(self):
+        return self.side ** 2
+
+s = Square(4)
+print(s.area())`, lang:'python', q:'What does this print?', options:['0','4','8','16'], correct:3, explain:`Square overrides area() with its own version: self.side ** 2 = 4 ** 2 = 16.`},
+    {type:'mc', q:'What does an "is-a" relationship describe in inheritance?', options:['A subclass contains an instance of another class as a field','A subclass is a more specific version of its superclass','Two unrelated classes share a method name','A class that has no parent'], correct:1, explain:`Inheritance models "is-a": a Dog is an Animal, meaning Dog is a more specific version of the general Animal concept.`},
+    {type:'mc', q:'Why would a subclass\\u2019s constructor call super().__init__(...)?', options:['To delete the parent class','To run the parent class\\u2019s setup logic before adding its own', 'To override every method in the parent class', 'It is required syntax with no real effect'], correct:1, explain:`super().__init__(...) runs the parent's constructor first, so you don't have to duplicate its setup logic — then you add whatever is specific to the subclass.`},
+    {type:'mc', code:`shapes = [Square(2), Square(5)]
+total = 0
+for s in shapes:
+    total += s.area()
+print(total)`, lang:'python', q:'Using the Square class from question 1, what does this print?', options:['7','29','4','25'], correct:1, explain:`Square(2).area() = 4, Square(5).area() = 25. 4 + 25 = 29.`},
+    {type:'challenge', prompt:`Create a Vehicle class with a method describe() that prints "This is a vehicle." Then create a Car subclass that overrides describe() to print "This is a car." Create one of each and call describe() on both.`, lang:'python', solution:`class Vehicle:
+    def describe(self):
+        print("This is a vehicle.")
+
+class Car(Vehicle):
+    def describe(self):
+        print("This is a car.")
+
+v = Vehicle()
+c = Car()
+v.describe()   # "This is a vehicle."
+c.describe()   # "This is a car."`}
+  ]
+},
+{
+  id:'l11', folder:'part_3_oop_recursion', part:'Part III · Object-Oriented Programming & Recursion', file:'11_recursion.py',
+  title:'Recursion',
+  objectives:[
+    `Identify the base case and recursive case in a function`,
+    `Trace recursive function calls, including the call stack`,
+    `Write simple recursive functions`,
+    `Explain why every recursive function needs a base case`
+  ],
+  blocks:[
+    {type:'p', text:`<strong>Recursion</strong> is when a function calls itself to solve a smaller version of the same problem. Every recursive function needs two parts: a <strong>base case</strong> that stops the recursion, and a <strong>recursive case</strong> that calls the function again on a smaller input, moving toward that base case.`},
+    {type:'h2', text:'A First Example: Factorial'},
+    {type:'p', text:`The factorial of n (written n!) is n × (n-1) × (n-2) × ... × 1. Notice that n! = n × (n-1)!  — factorial is naturally defined in terms of a smaller factorial, which is exactly what makes it a good recursion example.`},
+    {type:'code', lang:'python', code:`def factorial(n):
+    if n <= 1:            # base case
+        return 1
+    return n * factorial(n - 1)   # recursive case
+
+print(factorial(4))   # 24`},
+    {type:'p', text:`Tracing <code>factorial(4)</code>: it calls <code>factorial(3)</code>, which calls <code>factorial(2)</code>, which calls <code>factorial(1)</code> — that hits the base case and returns 1. Then each pending call finishes its multiplication on the way back up: 1×1=1, then 2×1=2, then 3×2=6, then 4×6=24.`},
+    {type:'h2', text:'The Call Stack'},
+    {type:'p', text:`Every function call — recursive or not — gets stacked on top of the ones waiting for it to finish. Python (and Java) tracks this automatically as the <strong>call stack</strong>. Each <code>factorial()</code> call pauses at the <code>return n * factorial(n-1)</code> line, waiting on the next call to finish, until the base case finally returns something concrete and the stack unwinds back to the top.`},
+    {type:'callout', variant:'tip', title:'Always define the base case first', text:`If a recursive function never reaches its base case, it keeps calling itself forever, eventually crashing with a "maximum recursion depth exceeded" (Python) or StackOverflowError (Java). Writing the base case first, before the recursive case, is a good habit that helps prevent this.`},
+    {type:'h2', text:'Another Example: Summing a List'},
+    {type:'code', lang:'python', code:`def sum_list(numbers):
+    if len(numbers) == 0:        # base case: empty list sums to 0
+        return 0
+    return numbers[0] + sum_list(numbers[1:])   # first element + sum of the rest
+
+print(sum_list([3, 7, 2]))   # 12`}
+  ],
+  quiz:[
+    {type:'mc', code:`def countdown(n):
+    if n <= 0:
+        print("Liftoff!")
+    else:
+        print(n)
+        countdown(n - 1)`, lang:'python', q:'Which line is the base case?', options:['print(n)','countdown(n - 1)','if n <= 0: print("Liftoff!")','def countdown(n):'], correct:2, explain:`The base case is the condition that stops the recursion — here, once n reaches 0 or below, the function prints "Liftoff!" and does not call itself again.`},
+    {type:'mc', q:'Using the factorial(n) function from this lesson, what is factorial(5)?', options:['20','24','120','25'], correct:2, explain:`factorial(5) = 5 \\u00d7 4 \\u00d7 3 \\u00d7 2 \\u00d7 1 = 120.`},
+    {type:'mc', q:'What happens if a recursive function is missing its base case?', options:['It runs once and stops','It automatically fixes itself','It calls itself forever until the program crashes','Python converts it into a loop automatically'], correct:2, explain:`Without a base case, the function keeps calling itself indefinitely, eventually exhausting the call stack and crashing with a recursion-depth error.`},
+    {type:'mc', code:`def mystery(n):
+    if n == 0:
+        return 0
+    return 1 + mystery(n - 1)
+
+print(mystery(4))`, lang:'python', q:'What does this print?', options:['0','1','4','5'], correct:2, explain:`Each call adds 1 and recurses on n-1 until n reaches 0. That happens 4 times total: 1+1+1+1+0 = 4.`},
+    {type:'challenge', prompt:`Trace sum_list([4, 1, 5]) by hand from this lesson's example, writing out each recursive call and what it returns. Then check your trace.`, lang:'python', solution:`# sum_list([4, 1, 5])
+#   = 4 + sum_list([1, 5])
+#   = 4 + (1 + sum_list([5]))
+#   = 4 + (1 + (5 + sum_list([])))
+#   = 4 + (1 + (5 + 0))
+#   = 4 + (1 + 5)
+#   = 4 + 6
+#   = 10
+
+print(sum_list([4, 1, 5]))   # 10`}
+  ]
+},
+{
+  id:'l12', folder:'part_4_algorithms_data_structures', part:'Part IV · Algorithms & Data Structures', file:'12_big_o.py',
+  title:'Big O & Algorithm Analysis',
+  objectives:[
+    `Explain why algorithm efficiency matters beyond correctness`,
+    `Identify the common Big O complexity classes`,
+    `Analyze simple code to determine its time complexity`,
+    `Compare how different complexities scale as input size grows`
+  ],
+  blocks:[
+    {type:'p', text:`A correct algorithm isn't automatically a <em>good</em> algorithm. Two solutions to the same problem can both give the right answer, yet one finishes instantly while the other takes hours once the input gets large. <strong>Big O notation</strong> is how computer scientists describe an algorithm's efficiency — specifically, how its running time grows as the input size (usually called n) grows.`},
+    {type:'h2', text:'What Big O Actually Measures'},
+    {type:'p', text:`Big O describes the <strong>worst-case growth rate</strong>, ignoring constant factors and lower-order details. It answers "if I double the input size, roughly what happens to the running time?" — not "exactly how many milliseconds will this take."`},
+    {type:'h2', text:'Common Complexity Classes'},
+    {type:'table', headers:['Notation','Name','Typical example','Approx. steps at n=100'], rows:[
+      ['O(1)','Constant','Accessing a list by index','1'],
+      ['O(log n)','Logarithmic','Binary search','~7'],
+      ['O(n)','Linear','A single loop through a list','100'],
+      ['O(n log n)','Linearithmic','Efficient sorting (merge sort)','~700'],
+      ['O(n\\u00b2)','Quadratic','A loop nested inside a loop','10,000']
+    ]},
+    {type:'p', text:`Notice how dramatically these diverge as n grows. At n=100, O(n) and O(n\\u00b2) differ by a factor of 100. At n=10,000, they'd differ by a factor of 10,000. That gap is why algorithm choice matters enormously at scale, even when it barely matters on tiny inputs.`},
+    {type:'h2', text:'Reading Code for Complexity'},
+    {type:'p', text:`A single loop over n items is O(n) — the work grows in direct proportion to the input.`},
+    {type:'code', lang:'python', code:`def print_all(items):
+    for item in items:      # runs n times
+        print(item)
+# O(n)`},
+    {type:'p', text:`A loop nested inside another loop, both running over the same input, is O(n\\u00b2) — for every one of the n outer passes, the inner loop runs n more times.`},
+    {type:'code', lang:'python', code:`def print_pairs(items):
+    for a in items:          # n times
+        for b in items:      # n times, for each pass of a
+            print(a, b)
+# O(n\\u00b2)`},
+    {type:'callout', variant:'tip', title:'Constants get dropped', text:`A loop that runs 3n times, or n times with 5 extra steps at the end, is still just called O(n). Big O cares about the shape of the growth curve as n gets large, not the exact step count.`}
+  ],
+  quiz:[
+    {type:'mc', code:`def find_max(numbers):
+    biggest = numbers[0]
+    for n in numbers:
+        if n > biggest:
+            biggest = n
+    return biggest`, lang:'python', q:'What is the time complexity of this function?', options:['O(1)','O(log n)','O(n)','O(n\\u00b2)'], correct:2, explain:`There's a single loop that runs once for every item in the list — that's O(n).`},
+    {type:'mc', code:`def has_duplicate(items):
+    for i in range(len(items)):
+        for j in range(len(items)):
+            if i != j and items[i] == items[j]:
+                return True
+    return False`, lang:'python', q:'What is the time complexity of this function?', options:['O(n)','O(log n)','O(n\\u00b2)','O(1)'], correct:2, explain:`Two nested loops, both running over the full list, give O(n\\u00b2) — for each of the n outer passes, the inner loop runs n more times.`},
+    {type:'mc', q:'Which list correctly orders these complexities from fastest-growing to slowest-growing (best to worst) as n increases?', options:['O(n\\u00b2), O(n log n), O(n), O(log n), O(1)','O(1), O(log n), O(n), O(n log n), O(n\\u00b2)','O(1), O(n), O(log n), O(n\\u00b2), O(n log n)','O(n), O(n\\u00b2), O(1), O(log n), O(n log n)'], correct:1, explain:`From best (slowest-growing) to worst (fastest-growing): O(1), then O(log n), then O(n), then O(n log n), then O(n\\u00b2).`},
+    {type:'mc', q:'Accessing the 5th element of a Python list with numbers[4] is an example of which complexity?', options:['O(n)','O(1)','O(log n)','O(n\\u00b2)'], correct:1, explain:`Indexing directly into a list takes the same amount of time regardless of how big the list is — that's the definition of O(1), constant time.`},
+    {type:'challenge', prompt:`What is the time complexity of a function containing one loop that runs n times, followed by (not nested inside) a second, separate loop that also runs n times? Reason it out, then check the explanation.`, lang:'python', solution:`# Two SEPARATE loops (not nested) each run n times:
+def two_passes(items):
+    for x in items:      # n steps
+        print(x)
+    for x in items:      # another n steps
+        print(x, x)
+
+# Total work: n + n = 2n steps.
+# Big O drops constants, so 2n simplifies to O(n) --
+# sequential (non-nested) loops over the same input ADD,
+# they don't multiply like nested loops do.`}
+  ]
+},
+{
+  id:'l13', folder:'part_4_algorithms_data_structures', part:'Part IV · Algorithms & Data Structures', file:'13_searching.py',
+  title:'Searching Algorithms',
+  objectives:[
+    `Implement and trace linear search`,
+    `Implement and trace binary search`,
+    `State the precondition binary search requires`,
+    `Compare the time complexities of linear and binary search`
+  ],
+  blocks:[
+    {type:'p', text:`Searching for a value inside a collection is one of the most common operations in computing. How you search depends heavily on whether the data is sorted.`},
+    {type:'h2', text:'Linear Search'},
+    {type:'p', text:`<strong>Linear search</strong> checks each element one at a time, in order, until it finds a match or runs out of elements. It works on any list, sorted or not, but in the worst case it has to check every single item: O(n).`},
+    {type:'code', lang:'python', code:`def linear_search(arr, target):
+    for i in range(len(arr)):
+        if arr[i] == target:
+            return i
+    return -1
+
+numbers = [4, 9, 2, 7, 5]
+print(linear_search(numbers, 7))   # 3 (found at index 3, after 4 comparisons)`},
+    {type:'h2', text:'Binary Search'},
+    {type:'p', text:`<strong>Binary search</strong> is dramatically faster, but only works on <strong>sorted</strong> data. It repeatedly checks the middle element and eliminates half of the remaining search space each time — cutting the problem in half at every step, rather than checking one item at a time.`},
+    {type:'code', lang:'python', code:`def binary_search(arr, target):
+    low, high = 0, len(arr) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1`},
+    {type:'p', text:`Tracing <code>binary_search([2, 5, 8, 12, 16, 23, 38, 45, 56], 45)</code>: first mid is index 4 (value 16) — too small, so search the right half. Next mid is index 6 (value 38) — still too small, search right again. Next mid is index 7 (value 45) — match! Just 3 comparisons found the target in a 9-element list.`},
+    {type:'callout', variant:'tip', title:'Why this matters at scale', text:`Searching a sorted list of 1,000,000 items takes at most about 20 comparisons with binary search (O(log n)), versus up to 1,000,000 comparisons with linear search (O(n)) in the worst case.`}
+  ],
+  quiz:[
+    {type:'mc', code:`numbers = [11, 4, 19, 2, 8]
+linear_search(numbers, 8)`, lang:'python', q:'Using the linear_search function above, how many comparisons does it take to find 8?', options:['1','3','5','It cannot find 8'], correct:2, explain:`Linear search checks in order: 11 (no), 4 (no), 19 (no), 2 (no), 8 (yes) — that's 5 comparisons before finding it at the last position.`},
+    {type:'mc', q:'What must be true about a list before you can run binary search on it?', options:['It must contain only numbers','It must be sorted','It must have an even number of elements','Nothing — it works on any list'], correct:1, explain:`Binary search relies on being able to rule out half the list based on a single comparison — that logic only works if the data is sorted.`},
+    {type:'mc', code:`arr = [3, 9, 14, 20, 27, 35, 41]
+binary_search(arr, 20)`, lang:'python', q:'Using the binary_search function above (7 elements, indices 0-6), what index does the first comparison check?', options:['0','3','6','20'], correct:1, explain:`mid = (0 + 6) // 2 = 3. The first comparison always checks the middle index — here, index 3 (value 20), which happens to match immediately.`},
+    {type:'mc', q:'Why is binary search described as O(log n) instead of O(n)?', options:['It checks every element, just in a different order','Each comparison eliminates half of the remaining elements, so the search space shrinks exponentially fast','It only works on small lists','It uses less memory than linear search'], correct:1, explain:`Cutting the problem in half at every step is exactly what produces logarithmic growth — the number of steps needed grows very slowly as n increases.`},
+    {type:'challenge', prompt:`Trace binary_search([1, 6, 10, 15, 22, 30, 44, 52], 22) by hand: write down each mid index and value checked, and how many comparisons it takes.`, lang:'python', solution:`# arr = [1, 6, 10, 15, 22, 30, 44, 52]  (indices 0-7)
+# low=0, high=7: mid=3, arr[3]=15 < 22  -> search right, low=4
+# low=4, high=7: mid=5, arr[5]=30 > 22  -> search left, high=4
+# low=4, high=4: mid=4, arr[4]=22 == 22 -> found!
+#
+# Total: 3 comparisons, found at index 4.
+print(binary_search([1, 6, 10, 15, 22, 30, 44, 52], 22))   # 4`}
+  ]
+},
+{
+  id:'l14', folder:'part_4_algorithms_data_structures', part:'Part IV · Algorithms & Data Structures', file:'14_sorting.py',
+  title:'Sorting Algorithms',
+  objectives:[
+    `Trace bubble sort and selection sort by hand`,
+    `Explain merge sort's divide-and-conquer approach`,
+    `Compare the time complexities of these sorting algorithms`
+  ],
+  blocks:[
+    {type:'p', text:`Sorting — putting a collection into order — is one of the most heavily studied problems in computer science, precisely because so many other algorithms (including binary search!) depend on data already being sorted.`},
+    {type:'h2', text:'Bubble Sort'},
+    {type:'p', text:`<strong>Bubble sort</strong> repeatedly steps through the list, comparing adjacent pairs and swapping them if they're out of order. Each full pass "bubbles" the largest remaining value toward the end.`},
+    {type:'code', lang:'python', code:`def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(n - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]   # swap
+    return arr`},
+    {type:'p', text:`Tracing one pass on <code>[5, 2, 8, 1]</code>: compare 5 &amp; 2 → swap → <code>[2, 5, 8, 1]</code>; compare 5 &amp; 8 → no swap; compare 8 &amp; 1 → swap → <code>[2, 5, 1, 8]</code>. After just one pass, the largest value (8) has already bubbled to the end.`},
+    {type:'h2', text:'Selection Sort'},
+    {type:'p', text:`<strong>Selection sort</strong> takes the opposite approach: on each pass, it scans the unsorted portion to find the <em>smallest</em> remaining value, then swaps it into its correct position at the front.`},
+    {type:'code', lang:'python', code:`def selection_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        min_index = i
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_index]:
+                min_index = j
+        arr[i], arr[min_index] = arr[min_index], arr[i]
+    return arr`},
+    {type:'p', text:`Both bubble sort and selection sort are simple to understand and trace, but both run in O(n\\u00b2) — a nested loop comparing many pairs — which becomes slow on large lists.`},
+    {type:'h2', text:'Merge Sort: Divide and Conquer'},
+    {type:'p', text:`<strong>Merge sort</strong> takes a fundamentally different strategy: split the list in half, recursively sort each half, then merge the two sorted halves back together. Splitting in half repeatedly (like binary search) combined with an efficient merge step gives merge sort O(n log n) — meaningfully faster than O(n\\u00b2) on large inputs.`},
+    {type:'code', lang:'python', code:`def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])     # recursively sort left half
+    right = merge_sort(arr[mid:])    # recursively sort right half
+    return merge(left, right)
+
+def merge(left, right):
+    result = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i]); i += 1
+        else:
+            result.append(right[j]); j += 1
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result`},
+    {type:'callout', variant:'tip', title:'Same result, different cost', text:`All three algorithms correctly sort a list — but bubble sort and selection sort (O(n\\u00b2)) become painfully slow past a few thousand items, while merge sort (O(n log n)) comfortably handles millions.`}
+  ],
+  quiz:[
+    {type:'mc', q:'After one full pass of bubble sort on [5, 2, 8, 1], what does the list look like?', options:['[1, 2, 5, 8]','[2, 5, 1, 8]','[2, 8, 5, 1]','[5, 2, 8, 1]'], correct:1, explain:`Comparing adjacent pairs left to right: 5&2 swap -> [2,5,8,1]; 5&8 no swap; 8&1 swap -> [2,5,1,8]. The largest value bubbles to the end after one pass.`},
+    {type:'mc', q:'After the first pass of selection sort on [5, 2, 8, 1], what does the list look like?', options:['[1, 2, 8, 5]','[2, 5, 8, 1]','[1, 5, 8, 2]','[1, 2, 5, 8]'], correct:0, explain:`Selection sort finds the smallest value in the whole list (1, at index 3) and swaps it to the front: [5,2,8,1] becomes [1,2,8,5].`},
+    {type:'mc', q:'Which sorting algorithm described in this lesson has the best worst-case time complexity?', options:['Bubble sort','Selection sort','Merge sort','They are all equal'], correct:2, explain:`Merge sort runs in O(n log n), which grows much more slowly than the O(n\\u00b2) of bubble sort and selection sort.`},
+    {type:'mc', q:'What does "divide and conquer" mean in the context of merge sort?', options:['Sort the whole list in one single pass','Split the problem into smaller subproblems, solve those recursively, then combine the results','Divide the list among multiple computers','Repeatedly compare only the first two elements'], correct:1, explain:`Merge sort splits the list into halves, recursively sorts each half, and merges the sorted halves — solving smaller versions of the same problem and combining the results.`},
+    {type:'challenge', prompt:`Trace all passes of selection sort on [9, 3, 7, 1] until it's fully sorted, writing the list after each pass.`, lang:'python', solution:`# Start: [9, 3, 7, 1]
+# Pass 1: smallest in [9,3,7,1] is 1 (index 3) -> swap with index 0 -> [1, 3, 7, 9]
+# Pass 2: smallest in [3,7,9] is 3 (index 1) -> already in place -> [1, 3, 7, 9]
+# Pass 3: smallest in [7,9] is 7 (index 2) -> already in place -> [1, 3, 7, 9]
+# Sorted: [1, 3, 7, 9]
+
+print(selection_sort([9, 3, 7, 1]))   # [1, 3, 7, 9]`}
+  ]
+},
+{
+  id:'l15', folder:'part_4_algorithms_data_structures', part:'Part IV · Algorithms & Data Structures', file:'15_stacks_queues_trees.py',
+  title:'Stacks, Queues & Trees',
+  objectives:[
+    `Describe stack (LIFO) and queue (FIFO) behavior`,
+    `Trace sequences of push/pop and enqueue/dequeue operations`,
+    `Describe the structure of a binary tree`,
+    `Check whether a small tree satisfies the binary search tree property`
+  ],
+  blocks:[
+    {type:'p', text:`Lists are flexible, but sometimes you want to restrict <em>how</em> data can be added and removed, because that restriction matches the problem you're solving. Stacks, queues, and trees are three of the most common such structures.`},
+    {type:'h2', text:'Stacks: Last In, First Out (LIFO)'},
+    {type:'p', text:`A <strong>stack</strong> only allows adding or removing from one end — think of a stack of plates: you place a new plate on top, and you take the top plate off first. The last item pushed is always the first one popped.`},
+    {type:'code', lang:'python', code:`stack = []
+stack.append(1)   # push
+stack.append(2)   # push
+stack.append(3)   # push
+print(stack)        # [1, 2, 3]
+
+top = stack.pop()   # pop -- removes and returns 3
+print(top)           # 3
+print(stack)         # [1, 2]`},
+    {type:'h2', text:'Queues: First In, First Out (FIFO)'},
+    {type:'p', text:`A <strong>queue</strong> is the opposite restriction — like a line at a store: whoever arrived first gets served first. New items join the back; removals happen from the front.`},
+    {type:'code', lang:'python', code:`from collections import deque
+
+queue = deque()
+queue.append(1)     # enqueue
+queue.append(2)     # enqueue
+queue.append(3)     # enqueue
+print(queue)          # deque([1, 2, 3])
+
+front = queue.popleft()   # dequeue -- removes and returns 1
+print(front)                # 1
+print(queue)                # deque([2, 3])`},
+    {type:'h2', text:'Trees'},
+    {type:'p', text:`A <strong>tree</strong> organizes data hierarchically: a single <strong>root</strong> node connects to child nodes, which can each have their own children, down to <strong>leaf</strong> nodes that have none. A <strong>binary tree</strong> restricts every node to at most two children, usually called left and right.`},
+    {type:'p', text:`A <strong>binary search tree</strong> (BST) adds one crucial rule: for every node, everything in its left subtree is smaller, and everything in its right subtree is larger. That single property is what makes searching a BST fast.`},
+    {type:'code', lang:'python', code:`#         8
+#        / \\
+#       3   10
+#        \\
+#         6
+#
+# This is a valid BST: for node 8, everything on the left (3, 6)
+# is smaller, and everything on the right (10) is larger.
+# For node 3, its right child 6 is bigger than 3 -- also correct,
+# AND 6 still satisfies being less than the root, 8.`}
+  ],
+  quiz:[
+    {type:'mc', q:'Starting from an empty stack: push(5), push(8), pop(), push(3). What does the stack contain now, listed from bottom to top?', options:['[5, 8, 3]','[5, 3]','[8, 3]','[3, 5]'], correct:1, explain:`push(5) -> [5]. push(8) -> [5,8]. pop() removes the top (8) -> [5]. push(3) -> [5,3].`},
+    {type:'mc', q:'Starting from an empty queue: enqueue(5), enqueue(8), dequeue(), enqueue(3). What does the queue contain now, listed from front to back?', options:['[5, 8, 3]','[5, 3]','[8, 3]','[3, 8]'], correct:2, explain:`enqueue(5) -> [5]. enqueue(8) -> [5,8]. dequeue() removes the front (5) -> [8]. enqueue(3) -> [8,3].`},
+    {type:'mc', q:'What is the key behavioral difference between a stack and a queue?', options:['Stacks only hold numbers; queues can hold any type','A stack removes the most recently added item first (LIFO); a queue removes the oldest item first (FIFO)','A queue can only hold 2 items at a time','There is no real difference'], correct:1, explain:`Stack = LIFO (last in, first out). Queue = FIFO (first in, first out). That access-order restriction is the entire point of choosing one over the other.`},
+    {type:'mc', q:'A BST has root 8, whose left child is 5. That node 5 has a right child of 9. Is this a valid binary search tree?', options:['Yes, because 9 is greater than 5','No, because 9 is greater than the root (8), but it sits in the root\\u2019s left subtree','Yes, all binary trees are automatically valid BSTs','No, because a node cannot have a right child'], correct:1, explain:`Every node in the root's left subtree must be smaller than the root. 9 is greater than 8, so placing it anywhere in 8's left subtree breaks the BST property, even though 9 > 5 looks locally fine.`},
+    {type:'challenge', prompt:`Starting from an empty stack, trace: push(1), push(2), push(3), pop(), pop(), push(4). What's the final stack, bottom to top?`, lang:'python', solution:`# push(1) -> [1]
+# push(2) -> [1, 2]
+# push(3) -> [1, 2, 3]
+# pop()   -> removes 3 -> [1, 2]
+# pop()   -> removes 2 -> [1]
+# push(4) -> [1, 4]
+
+stack = []
+for op in [1, 2, 3, 'pop', 'pop', 4]:
+    if op == 'pop':
+        stack.pop()
+    else:
+        stack.append(op)
+print(stack)   # [1, 4]`}
+  ]
+},
+{
+  id:'l16', folder:'part_4_algorithms_data_structures', part:'Part IV · Algorithms & Data Structures', file:'16_hash_tables.py',
+  title:'Hash Tables & Maps',
+  objectives:[
+    `Explain the key-value concept behind hash tables`,
+    `Describe at a high level why average-case lookup is O(1)`,
+    `Use a Python dictionary for common operations`,
+    `Apply a hash table to a practical counting problem`
+  ],
+  blocks:[
+    {type:'p', text:`A <strong>hash table</strong> (called a <code>dict</code> in Python, and a <code>HashMap</code> in Java) stores data as <strong>key-value pairs</strong> — like a phone book that maps a name (key) to a phone number (value), instead of a list that only maps a numeric position to a value.`},
+    {type:'h2', text:'How Hashing Works, at a High Level'},
+    {type:'p', text:`Internally, a hash table runs each key through a <strong>hash function</strong> that converts it into a number, which points to roughly where that key's value is stored. That's what makes lookups so fast: instead of scanning through every item like linear search, the hash table can jump almost straight to the right spot. On average, this gives O(1) lookup, insertion, and deletion — dramatically faster than searching a list.`},
+    {type:'h2', text:'Python Dictionaries'},
+    {type:'code', lang:'python', code:`student_grades = {"Ada": 95, "Grace": 88, "Alan": 91}
+
+print(student_grades["Ada"])       # 95
+student_grades["Ada"] = 97          # update
+student_grades["Linus"] = 85        # add a new pair
+
+print("Grace" in student_grades)    # True
+print("Bob" in student_grades)      # False
+
+for name, grade in student_grades.items():
+    print(name, "scored", grade)`},
+    {type:'h2', text:'A Practical Use Case: Counting'},
+    {type:'p', text:`Hash tables shine whenever you need to count or group things quickly by some key — one of the most common patterns in real programs.`},
+    {type:'code', lang:'python', code:`words = ["cat", "dog", "cat", "bird", "dog", "cat"]
+counts = {}
+
+for word in words:
+    if word in counts:
+        counts[word] += 1
+    else:
+        counts[word] = 1
+
+print(counts)   # {'cat': 3, 'dog': 2, 'bird': 1}`},
+    {type:'callout', variant:'java', title:'AP CS A (Java): HashMap', text:`Java's HashMap works the same way conceptually, with explicit key and value types declared up front.`, lang:'java', code:`HashMap<String, Integer> grades = new HashMap<String, Integer>();
+grades.put("Ada", 95);
+grades.put("Grace", 88);
+
+System.out.println(grades.get("Ada"));         // 95
+System.out.println(grades.containsKey("Bob"));  // false`}
+  ],
+  quiz:[
+    {type:'mc', q:'What does a hash table fundamentally store?', options:['A single sorted list of numbers','Key-value pairs, where each key maps to an associated value','Only strings','A stack of recently added items'], correct:1, explain:`A hash table's whole purpose is mapping keys to values, like a name mapping to a phone number.`},
+    {type:'mc', q:'Why is average-case hash table lookup considered O(1)?', options:['Because it only ever stores one item','Because a hash function points almost directly to where a key\\u2019s value is stored, without scanning the whole collection','Because hash tables are always small','Because Python optimizes all data structures equally'], correct:1, explain:`The hash function converts a key into a number that (on average) leads almost straight to its stored location, avoiding the need to check every entry the way linear search would.`},
+    {type:'mc', code:`inventory = {"apples": 4, "pears": 2}
+inventory["apples"] += 3
+inventory["bananas"] = 6
+print(inventory)`, lang:'python', q:'What does this print?', options:[`{"apples": 4, "pears": 2, "bananas": 6}`,`{"apples": 7, "pears": 2, "bananas": 6}`,`{"apples": 7, "pears": 2}`,`Error -- "apples" was never defined`], correct:1, explain:`inventory["apples"] += 3 updates the existing value from 4 to 7. Then a brand-new key, "bananas", is added with value 6.`},
+    {type:'mc', q:'In Java, which method checks whether a HashMap contains a given key without retrieving its value?', options:['.get(key)','.containsKey(key)','.hasKey(key)','.exists(key)'], correct:1, explain:`.containsKey(key) returns a boolean indicating whether that key is present, without needing to fetch or use its value.`},
+    {type:'challenge', prompt:`Given the list ["red", "blue", "red", "green", "blue", "red"], use a dictionary to count how many times each color appears.`, lang:'python', solution:`colors = ["red", "blue", "red", "green", "blue", "red"]
+counts = {}
+
+for color in colors:
+    counts[color] = counts.get(color, 0) + 1
+
+print(counts)   # {'red': 3, 'blue': 2, 'green': 1}`}
+  ]
+},
+{
+  id:'l17', folder:'part_5_systems_society', part:'Part V · Computer Systems & Society', file:'17_hardware_networks.md',
+  title:'How Computers Work: Hardware & Networks',
+  objectives:[
+    `Describe the roles of the CPU, RAM, and storage`,
+    `Explain the fetch-execute cycle at a high level`,
+    `Describe how data travels across the Internet as packets`,
+    `Explain the roles of IP addresses, DNS, and HTTP/HTTPS`
+  ],
+  blocks:[
+    {type:'p', text:`Everything in this course so far has been about writing instructions. This lesson pulls back the curtain on the machine actually carrying them out, and the network that connects billions of those machines together.`},
+    {type:'h2', text:'Inside the Machine: CPU, RAM, and Storage'},
+    {type:'list', items:[
+      `<strong>CPU (Central Processing Unit)</strong> — the "brain" that actually executes instructions, one at a time, billions of times per second.`,
+      `<strong>RAM (memory)</strong> — fast, temporary workspace the CPU uses while a program is running. Its contents vanish when the power turns off.`,
+      `<strong>Storage (disk/SSD)</strong> — slower, but permanent. Your files, photos, and installed programs live here even when the computer is off.`
+    ]},
+    {type:'p', text:`A useful analogy: storage is a filing cabinet holding everything you own; RAM is the desk you pull specific folders onto while actively working; the CPU is you, reading and acting on whatever's currently on the desk.`},
+    {type:'h2', text:'The Fetch-Execute Cycle'},
+    {type:'p', text:`At its core, a CPU repeats a simple loop, over and over, unimaginably fast: <strong>fetch</strong> the next instruction from memory, <strong>decode</strong> what it means, <strong>execute</strong> it, then move to the next one. Every program you've written in this course, no matter how complex, ultimately breaks down into an enormous number of these tiny steps.`},
+    {type:'h2', text:'How the Internet Moves Data'},
+    {type:'p', text:`When you send anything over the Internet, it doesn't travel as one continuous stream. It's broken into small chunks called <strong>packets</strong>, each labeled with where it needs to go. Packets can take different routes and arrive out of order — the receiving computer reassembles them into the original message.`},
+    {type:'h2', text:'IP Addresses and DNS'},
+    {type:'p', text:`Every device on a network has a unique numerical <strong>IP address</strong> (like 192.168.1.1) so packets know where to go. Since humans don't want to memorize numbers, <strong>DNS</strong> (Domain Name System) translates human-friendly domain names into IP addresses automatically — much like your phone's contacts translate a friend's name into their actual phone number.`},
+    {type:'h2', text:'HTTP and HTTPS'},
+    {type:'p', text:`<strong>HTTP</strong> (HyperText Transfer Protocol) is the agreed-upon format browsers and web servers use to request and deliver web pages. <strong>HTTPS</strong> adds a layer of encryption on top (the "S" is for "Secure"), so data traveling between you and the website can't be easily read or tampered with by anyone intercepting it along the way.`}
+  ],
+  quiz:[
+    {type:'mc', q:'Which best describes the difference between RAM and storage?', options:['They are two names for the same thing','RAM is fast and temporary; storage is slower but keeps data permanently','RAM keeps data permanently; storage is temporary','Storage only holds photos and videos'], correct:1, explain:`RAM is fast working memory that clears when power is lost. Storage (disk/SSD) is slower but retains data even when the computer is off.`},
+    {type:'mc', q:'What is the main job of DNS?', options:['It encrypts web traffic','It translates human-readable domain names into numerical IP addresses','It breaks data into packets','It powers the CPU\\u2019s fetch-execute cycle'], correct:1, explain:`DNS is essentially the Internet's phone book, translating names like "example.com" into the numerical IP address a computer actually needs to connect.`},
+    {type:'mc', q:'Why is data sent across the Internet broken into packets instead of one continuous stream?', options:['To make it easier for humans to read', 'So pieces can travel independently and be reassembled, which is more efficient and resilient than sending one uninterrupted stream', 'Because computers cannot handle large files', 'It is a legacy requirement with no real benefit today'], correct:1, explain:`Splitting data into independently-routed packets lets a network share capacity efficiently and recover more gracefully if part of a path has trouble.`},
+    {type:'mc', q:'What does the "S" in HTTPS add compared to plain HTTP?', options:['Faster page loading','Encryption, so intercepted traffic is much harder to read or tamper with','Higher video quality','Nothing meaningful'], correct:1, explain:`HTTPS encrypts the connection between your browser and the server, protecting the data in transit from eavesdropping or tampering.`},
+    {type:'challenge', prompt:`In your own words, describe what most likely happens, step by step, from the moment you type a web address and hit enter to when the page appears on your screen. Then compare to the summary below.`, lang:'python', solution:`# 1. Your browser asks DNS to translate the domain name
+#    you typed into an IP address.
+# 2. Your browser sends an HTTP(S) request to that IP address,
+#    asking for the web page.
+# 3. The request travels across the Internet as packets,
+#    routed independently toward the destination server.
+# 4. The server receives and reassembles the packets,
+#    processes the request, and sends the page's data back --
+#    also broken into packets.
+# 5. Your browser receives those packets, reassembles them,
+#    and renders the page on your screen.`}
+  ]
+},
+{
+  id:'l18', folder:'part_5_systems_society', part:'Part V · Computer Systems & Society', file:'18_data_ethics_impact.md',
+  title:'Data, Security & the Impact of Computing',
+  objectives:[
+    `Describe the basic idea behind data compression`,
+    `Explain, at an awareness level, what encryption protects against`,
+    `Recognize common categories of cybersecurity threats`,
+    `Discuss the societal impact of computing, including algorithmic bias, the digital divide, and privacy`
+  ],
+  blocks:[
+    {type:'p', text:`AP Computer Science Principles dedicates an entire "Big Idea" to the impact computing has on society — because writing code never happens in a vacuum. This closing lesson covers that territory.`},
+    {type:'h2', text:'Compressing Data'},
+    {type:'p', text:`<strong>Compression</strong> shrinks data so it takes up less space or transfers faster. <strong>Lossless</strong> compression (like ZIP files) can be perfectly reversed back to the original. <strong>Lossy</strong> compression (like most JPEG images or MP3 audio) permanently discards some detail that's judged hard for humans to notice, in exchange for a much smaller file.`},
+    {type:'h2', text:'Keeping Data Safe: Encryption'},
+    {type:'p', text:`<strong>Encryption</strong> scrambles readable data (<strong>plaintext</strong>) into unreadable data (<strong>ciphertext</strong>) using a mathematical key, so that only someone with the right key can turn it back into something readable. This is exactly what HTTPS uses to protect data traveling between your browser and a website, as you saw in the previous lesson.`},
+    {type:'h2', text:'Common Threats to Recognize'},
+    {type:'p', text:`Being a safe computer user starts with recognizing a few common attack <em>patterns</em>, not memorizing technical details:`},
+    {type:'list', items:[
+      `<strong>Phishing</strong> — a message that impersonates someone trustworthy (a bank, a coworker, a well-known company) to trick you into revealing sensitive information or clicking something you shouldn't. The defense is healthy skepticism toward unexpected requests for credentials or urgent action.`,
+      `<strong>Malware</strong> — software designed to damage, disrupt, or gain unauthorized access to a system. The defense is keeping software updated and avoiding untrusted downloads or links.`
+    ]},
+    {type:'h2', text:'The Societal Impact of Computing'},
+    {type:'p', text:`Computing systems don't just process data neutrally — the choices made while building them can meaningfully affect real people:`},
+    {type:'list', items:[
+      `<strong>Algorithmic bias</strong> — if a system is trained or designed using historical data that reflects existing inequities, it can reproduce or even amplify those same patterns in its outputs, often unintentionally.`,
+      `<strong>The digital divide</strong> — unequal access to computers, high-speed internet, and digital literacy means the benefits of computing aren't distributed evenly across different communities.`,
+      `<strong>Privacy</strong> — modern software often collects far more personal data than people realize, raising ongoing questions about consent, transparency, and who ultimately controls that information.`
+    ]},
+    {type:'callout', variant:'tip', title:'This is genuinely on the exam', text:`AP CS Principles explicitly tests the societal and ethical implications of computing innovations — this isn't a "soft" add-on to the technical material, it's a core, examined part of the curriculum.`}
+  ],
+  quiz:[
+    {type:'mc', q:'What is the key difference between lossy and lossless compression?', options:['Lossy compression is always illegal to use','Lossless compression can be perfectly restored to the original; lossy compression permanently discards some detail','Lossy compression only works on text files','There is no real difference'], correct:1, explain:`Lossless compression (like ZIP) is fully reversible. Lossy compression (like typical JPEG or MP3) trades some permanently-discarded detail for a smaller file size.`},
+    {type:'mc', q:'In encryption terms, what is "ciphertext"?', options:['The original, readable message','The scrambled, unreadable form of a message produced using a key','A type of virus','The password itself'], correct:1, explain:`Ciphertext is what plaintext becomes after encryption -- unreadable without the correct key to reverse the process.`},
+    {type:'mc', q:'Which scenario best matches the description of phishing given in this lesson?', options:['A program silently deleting files on a hard drive','An email pretending to be your bank, urgently asking you to "confirm" your password via a link','A website loading slowly on a poor internet connection','Two students collaborating on a coding project'], correct:1, explain:`Phishing relies on impersonating a trusted source and creating urgency to get you to reveal sensitive information -- exactly the pattern in that email scenario.`},
+    {type:'mc', q:'A hiring algorithm trained on decades of past hiring data starts favoring the same demographic that was historically hired most often. This is an example of:', options:['Data compression','Algorithmic bias','The digital divide','A fetch-execute cycle'], correct:1, explain:`This is a textbook case of algorithmic bias: a system trained on historically skewed data reproduces that same skew in its own decisions, often without anyone intending it to.`},
+    {type:'challenge', prompt:`Pick one of the three societal impacts discussed in this lesson (algorithmic bias, the digital divide, or privacy). Write a few sentences on a real or hypothetical example, and one idea for how it could be reduced. There's no single correct answer here -- compare your thinking to the discussion points below.`, lang:'python', solution:`# Example discussion (digital divide):
+# A school shifts to fully online homework, assuming every
+# student has reliable high-speed internet at home. Students
+# without it fall behind through no fault of their own.
+#
+# Possible mitigations: offering offline/printed alternatives,
+# extending device and hotspot loans, or scheduling around
+# access to school/library resources -- there is no single
+# "correct" answer, only tradeoffs worth reasoning through.`}
   ]
 },
   // === LESSON_INSERT_POINT === //
@@ -691,28 +1613,136 @@ function renderQuizItem(item, idx, lessonId){
 }
 
 /* =========================================================
-   NAVIGATION / STATE
+   STATE
+   All user progress lives in one consolidated object,
+   persisted through window.storage (the persistence API
+   available inside this artifact — note that localStorage
+   is not available in this sandbox, so it is not used here).
    ========================================================= */
-let completedLessons = new Set();
+let appState = { completed:[], bookmarks:[], notes:{}, quizScores:{}, lastVisited:null, theme:'light' };
 let currentLessonId = null;
+let searchQuery = '';
+let collapsedFolders = new Set();
+let saveTimer = null;
 
-function setTopbarTitle(t){
-  const el=document.getElementById('topbar-title');
-  if (el) el.textContent=t;
+const PART_DESCRIPTIONS = {
+  part_1_foundations: 'Computational thinking, binary, and how data becomes information.',
+  part_2_fundamentals: 'Variables, control flow, functions, and core data types.',
+  part_3_oop_recursion: 'Classes, inheritance, and recursive problem-solving.',
+  part_4_algorithms_data_structures: 'Algorithm analysis, searching, sorting, and core data structures.',
+  part_5_systems_society: 'Hardware, networks, security, and the impact of computing.'
+};
+
+function recordQuizAnswer(lessonId, wasCorrect){
+  if (!lessonId) return;
+  if (!appState.quizScores[lessonId]) appState.quizScores[lessonId] = { correct:0, total:0 };
+  appState.quizScores[lessonId].total++;
+  if (wasCorrect) appState.quizScores[lessonId].correct++;
+  saveState(false);
 }
 
+function isComplete(id){ return appState.completed.indexOf(id) !== -1; }
+function isBookmarked(id){ return appState.bookmarks.indexOf(id) !== -1; }
+function toggleCompleteState(id){
+  const i = appState.completed.indexOf(id);
+  if (i === -1) appState.completed.push(id); else appState.completed.splice(i,1);
+  saveState(true);
+}
+function toggleBookmarkState(id){
+  const i = appState.bookmarks.indexOf(id);
+  if (i === -1) appState.bookmarks.push(id); else appState.bookmarks.splice(i,1);
+  saveState(true);
+}
+
+function setTopbarTitle(t){ const el=document.getElementById('topbar-title'); if (el) el.textContent=t; }
 function pad(n){ return n<10 ? '0'+n : ''+n; }
+
+/* =========================================================
+   PERSISTENCE
+   ========================================================= */
+async function getStoredState(){
+  if (window.storage && typeof window.storage.get === 'function'){
+    const res = await window.storage.get('app-state', false);
+    return (res && res.value) ? res.value : null;
+  }
+  if (window.localStorage){
+    return window.localStorage.getItem('app-state');
+  }
+  return null;
+}
+
+async function setStoredState(value){
+  if (window.storage && typeof window.storage.set === 'function'){
+    return window.storage.set('app-state', value, false);
+  }
+  if (window.localStorage){
+    window.localStorage.setItem('app-state', value);
+    return;
+  }
+  throw new Error('No storage available');
+}
+
+async function loadState(){
+  try{
+    const stored = await getStoredState();
+    if (stored){
+      const parsed = JSON.parse(stored);
+      appState = Object.assign({completed:[],bookmarks:[],notes:{},quizScores:{},lastVisited:null,theme:'light'}, parsed);
+    }
+  }catch(e){ /* nothing saved yet — that's fine on first visit */ }
+  applyTheme();
+}
+function saveState(immediate){
+  if (saveTimer) clearTimeout(saveTimer);
+  const doSave = async function(){
+    try{ await setStoredState(JSON.stringify(appState)); }
+    catch(e){ console.error('save failed', e); }
+  };
+  if (immediate) doSave(); else saveTimer = setTimeout(doSave, 500);
+}
+
+/* =========================================================
+   THEME
+   ========================================================= */
+function applyTheme(){
+  document.body.setAttribute('data-theme', appState.theme);
+  const btn=document.getElementById('theme-toggle-btn');
+  if (btn) btn.textContent = appState.theme==='dark' ? '☀ light' : '☾ dark';
+}
+function toggleTheme(){
+  appState.theme = appState.theme==='dark' ? 'light' : 'dark';
+  applyTheme();
+  saveState(true);
+}
+
+/* =========================================================
+   RENDER LESSON
+   ========================================================= */
+function updateCompleteBtn(btn, id){
+  const done=isComplete(id);
+  btn.textContent = done ? '✓ completed' : 'mark complete';
+  btn.classList.toggle('is-complete', done);
+}
 
 function renderLesson(lesson){
   const content=document.getElementById('content-area');
   content.innerHTML='';
   const idx=lessonsData.findIndex(function(l){ return l.id===lesson.id; });
 
-  const path=document.createElement('div'); path.className='path-bar';
+  const titleRow=document.createElement('div'); titleRow.className='lesson-title-row';
+  const path=document.createElement('div'); path.className='path-bar'; path.style.marginBottom='0';
   path.innerHTML = 'cs_foundations<span class="sep">/</span>' + lesson.folder + '<span class="sep">/</span><span class="current">' + lesson.file + '</span>';
-  content.appendChild(path);
+  const bmBtn=document.createElement('button'); bmBtn.type='button'; bmBtn.className='bookmark-btn';
+  function refreshBm(){
+    bmBtn.textContent = isBookmarked(lesson.id) ? '★ bookmarked' : '☆ bookmark';
+    bmBtn.classList.toggle('active', isBookmarked(lesson.id));
+  }
+  refreshBm();
+  bmBtn.addEventListener('click', function(){ toggleBookmarkState(lesson.id); refreshBm(); buildSidebar(); });
+  titleRow.appendChild(path); titleRow.appendChild(bmBtn);
+  content.appendChild(titleRow);
 
-  const h1=document.createElement('h1'); h1.textContent = pad(idx+1) + '  ' + lesson.title;
+  const h1=document.createElement('h1'); h1.style.marginTop='14px'; h1.textContent = pad(idx+1) + '  ' + lesson.title;
   content.appendChild(h1);
 
   const objBox=document.createElement('div'); objBox.className='objectives';
@@ -728,22 +1758,45 @@ function renderLesson(lesson){
 
   lesson.blocks.forEach(function(b){ content.appendChild(renderBlock(b)); });
 
+  const notesSection=document.createElement('div'); notesSection.className='notes-section';
+  const notesLabel=document.createElement('div'); notesLabel.className='objectives-title';
+  notesLabel.textContent='# notes.txt — private, visible only to you';
+  const notesArea=document.createElement('textarea');
+  notesArea.setAttribute('aria-label','Your notes for this lesson');
+  notesArea.placeholder='Jot down anything worth remembering from this lesson…';
+  notesArea.value = appState.notes[lesson.id] || '';
+  const saveHint=document.createElement('div'); saveHint.className='notes-save-hint';
+  let hintTimer=null;
+  notesArea.addEventListener('input', function(){
+    appState.notes[lesson.id]=notesArea.value;
+    saveState(false);
+    saveHint.textContent='saving…';
+    clearTimeout(hintTimer);
+    hintTimer=setTimeout(function(){ saveHint.textContent='saved'; }, 600);
+  });
+  notesSection.appendChild(notesLabel); notesSection.appendChild(notesArea); notesSection.appendChild(saveHint);
+  content.appendChild(notesSection);
+
   if (lesson.quiz && lesson.quiz.length){
     const quizHeader=document.createElement('h2'); quizHeader.className='quiz-header'; quizHeader.textContent='Practice';
     content.appendChild(quizHeader);
-    lesson.quiz.forEach(function(item,i){ content.appendChild(renderQuizItem(item,i)); });
+    lesson.quiz.forEach(function(item,i){ content.appendChild(renderQuizItem(item, i, lesson.id)); });
   }
 
   const footer=document.createElement('div'); footer.className='lesson-footer';
-  const prevBtn=document.createElement('button'); prevBtn.className='btn-secondary'; prevBtn.textContent='← previous';
+  const prevBtn=document.createElement('button'); prevBtn.type='button'; prevBtn.className='btn-secondary'; prevBtn.textContent='← previous';
   prevBtn.disabled = idx<=0;
   prevBtn.addEventListener('click', function(){ if (idx>0) selectLesson(lessonsData[idx-1].id); });
 
-  const completeBtn=document.createElement('button'); completeBtn.className='btn-primary'; completeBtn.id='complete-btn';
+  const completeBtn=document.createElement('button'); completeBtn.type='button'; completeBtn.className='btn-primary'; completeBtn.id='complete-btn';
   updateCompleteBtn(completeBtn, lesson.id);
-  completeBtn.addEventListener('click', function(){ toggleComplete(lesson.id, completeBtn); });
+  completeBtn.addEventListener('click', function(){
+    toggleCompleteState(lesson.id);
+    updateCompleteBtn(completeBtn, lesson.id);
+    buildSidebar();
+  });
 
-  const nextBtn=document.createElement('button'); nextBtn.className='btn-secondary'; nextBtn.textContent='next →';
+  const nextBtn=document.createElement('button'); nextBtn.type='button'; nextBtn.className='btn-secondary'; nextBtn.textContent='next →';
   nextBtn.disabled = idx>=lessonsData.length-1;
   nextBtn.addEventListener('click', function(){ if (idx<lessonsData.length-1) selectLesson(lessonsData[idx+1].id); });
 
@@ -754,87 +1807,95 @@ function renderLesson(lesson){
   content.scrollTop=0; window.scrollTo(0,0);
 }
 
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
 function selectLesson(id){
   currentLessonId=id;
+  appState.lastVisited=id;
+  saveState(true);
   const lesson=lessonsData.find(function(l){ return l.id===id; });
   if (!lesson) return;
   renderLesson(lesson);
-  highlightSidebar(id);
+  buildSidebar();
   closeMobileSidebar();
 }
 
-function highlightSidebar(id){
-  document.querySelectorAll('.nav-item').forEach(function(el){ el.classList.toggle('active', el.dataset.id===id); });
-  const homeEl=document.querySelector('.nav-home');
-  if (homeEl) homeEl.classList.toggle('active', id===null);
+function matchesSearch(lesson, q){
+  if (!q) return true;
+  const hay=(lesson.title+' '+lesson.file+' '+lesson.objectives.join(' ')).toLowerCase();
+  return hay.indexOf(q.toLowerCase())!==-1;
 }
 
 function buildSidebar(){
   const nav=document.getElementById('sidebar-nav');
   nav.innerHTML='';
-  const homeItem=document.createElement('div'); homeItem.className='nav-home'; homeItem.textContent='home.md';
+
+  const homeItem=document.createElement('button'); homeItem.type='button'; homeItem.className='nav-home';
+  homeItem.textContent='home.md';
+  if (currentLessonId===null) homeItem.classList.add('active');
   homeItem.addEventListener('click', function(){ showHome(); });
   nav.appendChild(homeItem);
-  let lastFolder=null;
+
+  const folders=[];
   lessonsData.forEach(function(lesson){
-    if (lesson.folder!==lastFolder){
-      lastFolder=lesson.folder;
-      const partHeader=document.createElement('div'); partHeader.className='nav-part';
-      partHeader.innerHTML='<span class="folder-icon">▸</span>' + lesson.folder + '/';
-      nav.appendChild(partHeader);
-    }
-    const item=document.createElement('div'); item.className='nav-item'; item.dataset.id=lesson.id;
-    if (completedLessons.has(lesson.id)) item.classList.add('complete');
-    const dot=document.createElement('span'); dot.className='nav-dot'; dot.textContent = completedLessons.has(lesson.id) ? '●' : '○';
-    const label=document.createElement('span'); label.textContent=lesson.file;
-    item.appendChild(dot); item.appendChild(label);
-    item.addEventListener('click', function(){ selectLesson(lesson.id); });
-    nav.appendChild(item);
+    let f=folders.find(function(x){ return x.folder===lesson.folder; });
+    if (!f){ f={folder:lesson.folder, lessons:[]}; folders.push(f); }
+    f.lessons.push(lesson);
   });
-  if (currentLessonId) highlightSidebar(currentLessonId);
+
+  let anyVisible=false;
+  folders.forEach(function(f){
+    const visible=f.lessons.filter(function(l){ return matchesSearch(l, searchQuery); });
+    if (searchQuery && visible.length===0) return;
+    anyVisible=true;
+
+    const partHeader=document.createElement('button'); partHeader.type='button'; partHeader.className='nav-part';
+    const isCollapsed = collapsedFolders.has(f.folder) && !searchQuery;
+    if (isCollapsed) partHeader.classList.add('collapsed');
+    partHeader.innerHTML='<span class="chevron">▾</span><span>'+f.folder+'/</span>';
+    partHeader.addEventListener('click', function(){
+      if (collapsedFolders.has(f.folder)) collapsedFolders.delete(f.folder); else collapsedFolders.add(f.folder);
+      buildSidebar();
+    });
+    nav.appendChild(partHeader);
+
+    visible.forEach(function(lesson){
+      const item=document.createElement('button'); item.type='button'; item.className='nav-item'; item.dataset.id=lesson.id;
+      if (isCollapsed) item.classList.add('hidden-collapsed');
+      if (isComplete(lesson.id)) item.classList.add('complete');
+      if (lesson.id===currentLessonId){ item.classList.add('active'); item.setAttribute('aria-current','page'); }
+      const dot=document.createElement('span'); dot.className='nav-dot'; dot.textContent = isComplete(lesson.id) ? '●' : '○';
+      const label=document.createElement('span'); label.textContent=lesson.file;
+      item.appendChild(dot); item.appendChild(label);
+      if (isBookmarked(lesson.id)){ const star=document.createElement('span'); star.className='nav-star'; star.textContent='★'; item.appendChild(star); }
+      item.addEventListener('click', function(){ selectLesson(lesson.id); });
+      nav.appendChild(item);
+    });
+  });
+
+  if (searchQuery && !anyVisible){
+    const empty=document.createElement('div'); empty.className='logo-sub'; empty.style.padding='14px 18px';
+    empty.textContent='no lessons match "'+searchQuery+'"';
+    nav.appendChild(empty);
+  }
   updateProgressBar();
 }
 
 function updateProgressBar(){
   const bar=document.getElementById('progress-fill');
   const label=document.getElementById('progress-label');
-  const pct = lessonsData.length ? Math.round((completedLessons.size/lessonsData.length)*100) : 0;
+  const pct = lessonsData.length ? Math.round((appState.completed.length/lessonsData.length)*100) : 0;
   if (bar) bar.style.width=pct+'%';
-  if (label) label.textContent = pad(completedLessons.size) + ' / ' + lessonsData.length + ' complete';
-}
-
-function updateCompleteBtn(btn, id){
-  const done=completedLessons.has(id);
-  btn.textContent = done ? '✓ completed' : 'mark complete';
-  btn.classList.toggle('is-complete', done);
-}
-
-async function toggleComplete(id, btn){
-  if (completedLessons.has(id)) completedLessons.delete(id);
-  else completedLessons.add(id);
-  updateCompleteBtn(btn, id);
-  buildSidebar();
-  try{
-    await window.storage.set('completed-lessons', JSON.stringify(Array.from(completedLessons)), false);
-  }catch(e){ console.error('progress save failed', e); }
-}
-
-async function loadProgress(){
-  try{
-    const res=await window.storage.get('completed-lessons', false);
-    if (res && res.value) completedLessons=new Set(JSON.parse(res.value));
-  }catch(e){ completedLessons=new Set(); }
-  buildSidebar();
+  if (label) label.textContent = pad(appState.completed.length) + ' / ' + lessonsData.length + ' complete';
 }
 
 async function resetProgress(){
-  completedLessons=new Set();
-  try{ await window.storage.set('completed-lessons', JSON.stringify([]), false); }catch(e){}
+  const keepTheme=appState.theme;
+  appState={completed:[],bookmarks:[],notes:{},quizScores:{},lastVisited:null,theme:keepTheme};
+  saveState(true);
   buildSidebar();
-  if (currentLessonId){
-    const btn=document.getElementById('complete-btn');
-    if (btn) updateCompleteBtn(btn, currentLessonId);
-  }
+  if (currentLessonId){ selectLesson(currentLessonId); } else { showHome(); }
 }
 
 function openMobileSidebar(){ document.getElementById('app').classList.add('sidebar-open'); }
@@ -843,24 +1904,51 @@ function closeMobileSidebar(){ document.getElementById('app').classList.remove('
 /* =========================================================
    HOME VIEW
    ========================================================= */
+function estimateRemainingMinutes(){
+  const remaining=lessonsData.length - appState.completed.length;
+  return Math.max(0, remaining) * 12;
+}
+
 function showHome(){
   currentLessonId=null;
   const content=document.getElementById('content-area');
-  const parts=[];
+
+  const folders=[];
   lessonsData.forEach(function(l){
-    let p=parts.find(function(x){ return x.name===l.part; });
-    if (!p){ p={name:l.part, folder:l.folder, count:0, firstId:l.id}; parts.push(p); }
-    p.count++;
+    let f=folders.find(function(x){ return x.folder===l.folder; });
+    if (!f){ f={folder:l.folder, count:0, firstId:l.id}; folders.push(f); }
+    f.count++;
   });
   let partsHtml='';
-  parts.forEach(function(p){
-    partsHtml += '<div class="part-card" data-first="'+p.firstId+'"><div><h3>▸ '+p.folder+'/</h3><p>'+p.name.split('·')[1].trim()+'</p></div><div class="count">'+p.count+' files →</div></div>';
+  folders.forEach(function(f){
+    const desc=PART_DESCRIPTIONS[f.folder] || '';
+    partsHtml += '<button type="button" class="part-card" data-first="'+f.firstId+'"><div><h3>▸ '+f.folder+'/</h3><p>'+desc+'</p></div><div class="count">'+f.count+' files →</div></button>';
   });
+
+  let resumeHtml='';
+  if (appState.lastVisited){
+    const lv=lessonsData.find(function(l){ return l.id===appState.lastVisited; });
+    if (lv){
+      resumeHtml = '<div class="resume-banner"><div><div class="label">continue where you left off</div><div class="file">'+lv.file+' — '+lv.title+'</div></div><button type="button" class="btn-primary" id="resume-btn">resume →</button></div>';
+    }
+  }
+
+  const completedCount=appState.completed.length;
+  const pct = lessonsData.length ? Math.round((completedCount/lessonsData.length)*100) : 0;
+  const mins=estimateRemainingMinutes();
+  const timeLabel = mins>=60 ? (Math.round((mins/60)*10)/10 + ' hr') : (mins+' min');
+
   content.innerHTML = `
     <div class="home-hero">
       <div class="path-bar">cs_foundations<span class="sep">/</span><span class="current">home.md</span></div>
       <h1>CS Foundations<span class="cursor-blink" style="background:var(--amber)"></span></h1>
       <p>A complete, self-paced computer science course built on three respected standards: <strong>AP Computer Science A</strong> (Java), <strong>AP Computer Science Principles</strong>, and <strong>MIT's 6.0001 / 6.100A</strong> (Python). Eighteen lessons move from computational thinking through data structures and the impact of computing — each with worked examples and hands-on practice.</p>
+    </div>
+    ${resumeHtml}
+    <div class="stats-row">
+      <div class="stat-card"><div class="num">${completedCount}/${lessonsData.length}</div><div class="label">lessons complete</div></div>
+      <div class="stat-card"><div class="num">${pct}%</div><div class="label">course progress</div></div>
+      <div class="stat-card"><div class="num">≈${timeLabel}</div><div class="label">time remaining</div></div>
     </div>
     <div class="track-grid">
       <div class="track-card"><h4>taking ap csa?</h4><p>Focus on Parts II–IV. Watch for the amber "AP CS A (Java)" boxes — they translate each Python example into Java syntax.</p></div>
@@ -872,7 +1960,10 @@ function showHome(){
   content.querySelectorAll('.part-card').forEach(function(card){
     card.addEventListener('click', function(){ selectLesson(card.dataset.first); });
   });
-  highlightSidebar(null);
+  const resumeBtn=document.getElementById('resume-btn');
+  if (resumeBtn) resumeBtn.addEventListener('click', function(){ selectLesson(appState.lastVisited); });
+
+  buildSidebar();
   setTopbarTitle('home.md');
   closeMobileSidebar();
   content.scrollTop=0; window.scrollTo(0,0);
@@ -882,14 +1973,43 @@ function showHome(){
    INIT
    ========================================================= */
 document.addEventListener('DOMContentLoaded', function(){
-  loadProgress().then(function(){ showHome(); });
+  loadState().then(function(){ showHome(); });
+
   const hamburger=document.getElementById('hamburger-btn');
   if (hamburger) hamburger.addEventListener('click', openMobileSidebar);
   const overlay=document.getElementById('sidebar-overlay');
   if (overlay) overlay.addEventListener('click', closeMobileSidebar);
+
   const resetBtn=document.getElementById('reset-progress-btn');
   if (resetBtn) resetBtn.addEventListener('click', function(){
-    if (confirm('Reset all progress? This cannot be undone.')) resetProgress();
+    if (confirm('Reset all progress, notes, and bookmarks? This cannot be undone.')) resetProgress();
+  });
+
+  const themeBtn=document.getElementById('theme-toggle-btn');
+  if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+  const searchInput=document.getElementById('sidebar-search');
+  if (searchInput){
+    searchInput.addEventListener('input', function(){
+      searchQuery=searchInput.value.trim();
+      buildSidebar();
+    });
+  }
+
+  document.addEventListener('keydown', function(e){
+    const tag=(document.activeElement && document.activeElement.tagName) || '';
+    const typing = tag==='INPUT' || tag==='TEXTAREA';
+    if (e.key==='/' && !typing){
+      e.preventDefault();
+      if (window.innerWidth<=768) openMobileSidebar();
+      if (searchInput) searchInput.focus();
+      return;
+    }
+    if (typing) return;
+    if (currentLessonId===null) return;
+    const idx=lessonsData.findIndex(function(l){ return l.id===currentLessonId; });
+    if (e.key==='ArrowRight' && idx<lessonsData.length-1) selectLesson(lessonsData[idx+1].id);
+    if (e.key==='ArrowLeft' && idx>0) selectLesson(lessonsData[idx-1].id);
   });
 });
 </script>
